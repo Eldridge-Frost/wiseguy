@@ -6,6 +6,10 @@ server, or explore in demo mode. Your chats never leave your device.
 | ![Chat](screenshots/wiseguy-chat.png) | ![Memory](screenshots/wiseguy-memory.png) |
 | --- | --- |
 
+## Run it in your browser — no install
+
+WiseGuy is a single HTML file. Download **chat-agent.html** from this repo and open it in any modern browser — it runs, nothing to install, no account. The Android app below is just a thin wrapper around this same file.
+
 ## Install (Android)
 
 The easiest way: add our F-Droid repo and install from there — you get updates too.
