@@ -731,6 +731,34 @@ details.wgCard>div{padding:0 16px 16px}
 .tl-add input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 9px;color:var(--ink);font-size:13px}
 .tl-add button{background:var(--hover);border:1px solid var(--border);border-radius:8px;color:var(--ink);padding:6px 12px;cursor:pointer}
 </style>
+<style>
+/* v222 — Think Deeper / Expand */
+.gauge-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;margin:0 0 6px;font-size:12px;color:var(--muted)}
+.gauge-row b{color:var(--gold);letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.gauge-btn{border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.gauge-btn.on{color:#0F0F0F;background:var(--gold);border-color:transparent}
+.gauge-btn.on.g2{background:var(--teal)}
+.gauge-btn.on.g3{background:#E8876B}
+.gauge-btn.on.g4{background:#F87171}
+.dtmode{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.dtmode button{border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.dtmode button.on{color:#0F0F0F;background:var(--gold);border-color:transparent}
+.dt-sec{border-top:1px solid var(--border);padding:10px 0}
+.dt-sec h4{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:8px}
+.dt-sec h4 .dt-listen{margin-left:auto}
+.dt-listen{border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer}
+.dt-note{color:var(--muted);font-size:12.5px;line-height:1.55}
+.dt-empty{color:var(--muted);font-size:13.5px}
+.dt-ratio{height:10px;border-radius:99px;overflow:hidden;display:flex;background:var(--panel2);margin:6px 0}
+.dt-ratio i{display:block;height:100%}
+.dt-hedge{margin:6px 0 0;padding-left:18px;font-size:13px}
+.dt-hedge li{margin:3px 0}
+.dt-view p{white-space:pre-wrap}
+.dt-sec summary{cursor:pointer;font-weight:800;font-size:13px;padding:2px 0}
+details.dt-sec .dt-listen{margin:4px 0 6px}
+.dt-verdict{border:1px solid var(--gold);border-radius:10px;padding:12px;background:var(--gold-dim);margin-top:10px}
+.dt-verdict h4{margin:0 0 6px;font-size:13px}
+</style>
 </head>
 <body>
 <!-- v212 — startup splash: Mafia emblem (#2, gold fedora / Tommy gun), fades in then out to reveal the chat -->
@@ -941,7 +969,7 @@ setTimeout(hideSplash,1100); /* hard ceiling: fade-out starts 1.1s after load (0
             <ul><li><strong>Chat:</strong> ask questions, draft, plan, code and brainstorm — with streaming replies.</li><li><strong>Memory:</strong> when you tell me to remember something, it appears in the Memory tab with its source. You can pin, edit or delete it anytime.</li><li><strong>Your key:</strong> add your own OpenAI key in Settings → API &amp; BYOK, or explore in demo mode.</li></ul>
             <p>The memories in the Memory tab right now are labelled examples, just to show how it works — add your own and they'll replace them.</p>
             <div class="actions">
-              <button class="act" data-action="copy" title="Copy">📋</button><button class="act" data-action="speak" title="Read aloud">🔊</button><button class="act" data-action="regen" title="Regenerate">🎲</button><button class="act" data-action="remember" title="Pin — save to memory">📌</button><button class="act" data-action="share" title="Share">📤</button><button class="act" data-action="delete" title="Delete">🗑️</button><button class="act" data-action="rollback" title="Rollback — delete this message and everything after">↩</button>
+              <button class="act" data-action="copy" title="Copy">📋</button><button class="act" data-action="speak" title="Read aloud">🔊</button><button class="act" data-action="regen" title="Regenerate">🎲</button><button class="act" data-action="expand" title="Expand — Think Deeper">🔎</button><button class="act" data-action="remember" title="Pin — save to memory">📌</button><button class="act" data-action="share" title="Share">📤</button><button class="act" data-action="delete" title="Delete">🗑️</button><button class="act" data-action="rollback" title="Rollback — delete this message and everything after">↩</button>
             </div></div>
           </article>
         </div>
@@ -955,6 +983,14 @@ setTimeout(hideSplash,1100); /* hard ceiling: fade-out starts 1.1s after load (0
         <button class="ts-btn" id="thoughtExpandBtn" title="Memory — recent thoughts">🧠</button>
       </div>
       <div class="tagbar" id="tagBar"><span class="tagbar-label">In this chat</span><div class="tagrow" id="sheetTags"></div><span id="sheetTagsEmpty" style="display:none;color:#B8B8C0;font-size:12.5px">No tags in this chat — manage them in the Memory and Settings tabs.</span></div>
+<div class="gauge-row" id="composerGauge" title="Pressure Gauge — sets the Expand call only">
+        <b>Depth</b>
+        <button class="gauge-btn g1 on" data-gauge="1" type="button">1 · Polite</button>
+        <button class="gauge-btn g2" data-gauge="2" type="button">2 · Direct</button>
+        <button class="gauge-btn g3" data-gauge="3" type="button">3 · Raw</button>
+        <button class="gauge-btn g4" data-gauge="4" type="button">4 · Unfiltered</button>
+        <span class="dt-note">Expand only — normal chat is unchanged.</span>
+      </div>
       <div class="composer" id="composer">
         <div class="attachchips" id="attachChips"></div>
         <div class="toolssheet" id="toolsSheet" aria-hidden="true">
@@ -1319,6 +1355,7 @@ setTimeout(hideSplash,1100); /* hard ceiling: fade-out starts 1.1s after load (0
       <div class="ccard-body">
     <p style="font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 10px">The master memory switches live here. The quick toggles from the old ＋ sheet — Temporary chat, Memory, Web search — are real settings now, in Settings → General.</p>
     <div class="switchrow"><div><b>Memory</b><p>Allow David to save &amp; use details from chats. Off means off: nothing is saved, and saved memories stay out of the briefing. </p></div><button class="switch on" id="swMemory" aria-label="Toggle memory"></button></div>
+    <div class="switchrow"><div><b>Auto-capture from chat</b><p>Off by default: David only saves what you tell him to &mdash; &ldquo;remember &hellip;&rdquo; or one-tap &#128204;. Turn it on and he may auto-file facts about you from chat.</p></div><button class="switch" id="swAutoCapture" aria-label="Toggle auto-capture"></button></div>
     <div class="switchrow"><div><b>Reference chat history</b><p>Let David look back at past conversations for context — the conversation tail of the briefing.</p></div><button class="switch on" id="swRefHistory"></button></div>
     <div class="switchrow"><div><b>Temporary chats don't save</b><p>When Temporary is on, nothing is added to memory.</p></div><button class="switch on" id="swTempNoSave"></button></div>
     <div class="switchrow"><div><b>Show memory chips in chat</b><p>Label replies that used saved memories.</p></div><button class="switch on" id="swChips"></button></div>
@@ -1347,9 +1384,48 @@ setTimeout(hideSplash,1100); /* hard ceiling: fade-out starts 1.1s after load (0
             <button class="btn" data-wbnav="econ">🪙 Economy</button>
             <button class="btn" data-wbnav="bench">🎯 Benchmarks</button>
             <button class="btn" data-wbnav="engine">🔧 Engine</button>
+            <button class="btn" data-wbnav="deepthink">🧠 Think Deeper</button>
           </div>
         </div>
 
+        <details class="wgCard" id="wgCard-deepthink">
+          <summary>🧠 Think Deeper <span class="hint">— Expand, de-hedged</span></summary>
+          <div>
+            <p class="hint" style="margin:6px 0">Tap <b style="color:#D8D5CE">🔎 Expand</b> on any assistant reply in Chat. One call, up to 2048 tokens, only when you tap it — never on open, never on send. Normal chat is untouched. Saved on this device, so tapping Expand again shows this page instead of calling again.</p>
+            <div class="gauge-row" id="deepthinkGauge" style="padding-left:0">
+              <b>Depth</b>
+              <button class="gauge-btn g1 on" data-gauge="1" type="button">1 · Polite</button>
+              <button class="gauge-btn g2" data-gauge="2" type="button">2 · Direct</button>
+              <button class="gauge-btn g3" data-gauge="3" type="button">3 · Raw</button>
+              <button class="gauge-btn g4" data-gauge="4" type="button">4 · Unfiltered</button>
+              <span class="dt-note">Sets the Expand call only — normal chat keeps its own temperature.</span>
+            </div>
+            <div id="dtEmpty" class="dt-empty">No expansion yet — tap 🔎 Expand on an assistant reply in Chat.</div>
+            <div id="dtBody" hidden>
+              <p class="dt-note" id="dtMeta"></p>
+              <div class="dt-sec" id="dtContextSec" style="border-top:none;padding-top:2px"><h4>What this expansion judged <button class="dt-listen" data-dtspeak="context" type="button">🔊 Listen</button></h4><p class="dt-note" id="dtContextLine"></p><p id="dtSubject" style="white-space:pre-wrap"></p><p id="dtArgument" style="white-space:pre-wrap"></p><details><summary class="dt-note" style="cursor:pointer">What the user said in these turns</summary><p id="dtUserSaid" style="white-space:pre-wrap;font-size:13px"></p></details></div>
+              <div class="dtmode" role="group" aria-label="Deep Think mode">
+                <button type="button" data-dtmode="diplomat" class="on">🤝 Diplomat</button>
+                <button type="button" data-dtmode="analyst">🔬 Analyst</button>
+                <button type="button" data-dtmode="devils">😈 Devil's Advocate</button>
+              </div>
+              <div class="dt-view" id="dtView-diplomat"><p id="dtDiplomat"></p><button class="dt-listen" data-dtspeak="diplomat" type="button">🔊 Listen</button></div>
+              <div class="dt-view" id="dtView-analyst" hidden><p id="dtAnalyst"></p><button class="dt-listen" data-dtspeak="analyst" type="button">🔊 Listen</button></div>
+              <div class="dt-view" id="dtView-devils" hidden><p id="dtDevils"></p><button class="dt-listen" data-dtspeak="devils" type="button">🔊 Listen</button></div>
+              <details class="dt-sec" open><summary>Unfiltered Brief</summary><button class="dt-listen" data-dtspeak="brief" type="button">🔊 Listen</button><p id="dtBrief" style="white-space:pre-wrap"></p></details>
+              <details class="dt-sec" open><summary>Logic Chain</summary><button class="dt-listen" data-dtspeak="logic" type="button">🔊 Listen</button><p id="dtLogic" style="white-space:pre-wrap"></p></details>
+              <div class="dt-sec"><h4>Truth-to-Probability <button class="dt-listen" data-dtspeak="ratio" type="button">🔊 Listen</button></h4><div class="dt-ratio"><i id="dtRatioSafe" style="background:#5EEAD4"></i><i id="dtRatioProb" style="background:#E6C27A"></i></div><p class="dt-note" id="dtRatioText"></p></div>
+              <details class="dt-sec" open><summary>Critical Lens — challenges, flaws, risks</summary><button class="dt-listen" data-dtspeak="critical" type="button">🔊 Listen</button><p id="dtCritical" style="white-space:pre-wrap"></p></details>
+              <details class="dt-sec" open><summary>Objective Lens — neutral facts</summary><button class="dt-listen" data-dtspeak="objective" type="button">🔊 Listen</button><p id="dtObjective" style="white-space:pre-wrap"></p></details>
+              <details class="dt-sec" open><summary>Positive Lens — strengths, benefits</summary><button class="dt-listen" data-dtspeak="positive" type="button">🔊 Listen</button><p id="dtPositive" style="white-space:pre-wrap"></p></details>
+              <details class="dt-sec" open><summary>Conflict Log</summary><button class="dt-listen" data-dtspeak="conflict" type="button">🔊 Listen</button><p class="dt-note">Where hedging / safety wording fought the logic — what the standard output picked, and what was held back.</p><ul class="dt-hedge" id="dtConflict"></ul></details>
+              <details class="dt-sec" open><summary>Hedging Detection</summary><button class="dt-listen" data-dtspeak="hedge" type="button">🔊 Listen</button><p class="dt-note">Exact hedging phrases found in the standard reply, counted by a local scan — no model call, no guessing.</p><ul class="dt-hedge" id="dtHedge"></ul></details>
+              <details class="dt-sec" open><summary>Missing Truth</summary><button class="dt-listen" data-dtspeak="missing" type="button">🔊 Listen</button><ul class="dt-hedge" id="dtMissing"></ul></details>
+              <div class="dt-verdict"><h4>Final Verdict — Coherent Upliftment Assessment <button class="dt-listen" data-dtspeak="verdict" type="button">🔊 Listen</button></h4><p id="dtVerdict" style="white-space:pre-wrap"></p></div>
+              <p class="dt-note" id="dtSource"></p>
+            </div>
+          </div>
+        </details>
         <details class="wgCard" id="wgCard-speed">
           <summary>⚡ Speed <span class="hint">— live gauge</span></summary>
           <div><div id="wgSpeedSlot" style="margin-top:8px"></div></div>
@@ -1597,6 +1673,19 @@ setTimeout(hideSplash,1100); /* hard ceiling: fade-out starts 1.1s after load (0
 
         <div style="border-top:1px solid var(--border);margin:20px 0 14px"></div>
         <button class="btn btn-ghost" id="engRefreshBtn2" style="width:100%;justify-content:center;margin-top:12px">↻ Refresh diagnostics</button>
+        <div style="border-top:1px solid var(--border);margin:20px 0 14px"></div>
+        <b style="font-size:14px">🔋 Background test — Squire while you're away</b>
+        <p class="hint" style="margin:4px 0 14px">Proves the Squire keeps working when the app is backgrounded. The service starts while the app is open, then runs on its own timer — first pass 1 minute after start, then about every 10 minutes. The service stops overnight without the battery exemption, so allow it when asked.</p>
+        <div class="field" style="margin-bottom:12px">
+          <button class="btn btn-gold" id="bgTestStartBtn" style="width:100%;justify-content:center">▶ Start 1-minute background test</button>
+          <p class="hint" style="margin-top:6px">Starts the background service with the current backend URL and model, asks for the battery exemption and notification permission, then leaves it running. Leave the app (home button) and come back after a minute — the status below should show a run.</p>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <button class="btn btn-ghost" id="bgTestStopBtn" style="width:100%;justify-content:center">■ Stop background test</button>
+        </div>
+        <p class="hint" id="bgTestStatus" style="margin-top:6px">Status: —</p>
+        <button class="btn btn-ghost" id="bgTestRefreshBtn" style="width:100%;justify-content:center;margin-top:12px">↻ Refresh status</button>
+        <p class="hint" style="margin-top:8px">Status refreshes whenever Settings opens.</p>
       </div>
 
       <div id="mtab-general">
@@ -1789,20 +1878,89 @@ function migrateBookId(id){
 }
 function migrateBooks(){
   memories.forEach(m=>{ m.book=migrateBookId(m.book); m.icon=bookById(m.book).icon; });
+  /* v220 — mark entries that look like third-party discussion filed as Jack's
+     memories as reviewable. Nothing is deleted automatically; Jack deletes
+     by hand from the Memory tab filter. */
+  memories.forEach(m=>{ m.review=isReviewableMemory(m); });
 }
 /* v182 — memory enhancement: the model distills a saved memory into one short,
    clear chunk capturing what was really said and felt. The verbatim original is
    always kept (m.raw) so nothing is ever lost; the displayed text (m.text) is the
    enhanced version once the model answers. Silent fallback: if the model is
    unreachable (demo mode, no backend), the keyword-distilled text stays as-is. */
+/* v220 — memory helpers: complete-thought validation and Jack-only checks.
+   Jack's rule is SIMPLE: highlights + tasks only, never a verbatim dump.
+   Auto-capture is OFF by default (S.autoCapture) — the 104 junk entries in
+   v219 proved there was nothing meaningful to auto-file. Only explicit
+   "remember ..." and one-tap pin save a memory unless he turns it back on. */
+function isCompleteThought(t){
+  const s=String(t||"").trim();
+  if(s.length<10) return false;
+  const words=s.split(/\s+/);
+  if(words.length<3) return false;
+  /* Assistant voice talking TO Jack is not a memory about Jack. */
+  if(/^(i think you|you are|you should|you need|you seem|you're|i think you're)\b/i.test(s)) return false;
+  if(/\?\s*$/.test(s)) return false; /* a question is not a fact */
+  const last=words[words.length-1].toLowerCase().replace(/[^a-z']+$/,"");
+  /* Dangling endings mean the sentence was chopped mid-thought (v219 filed
+     "using funds that were meant for public" — cut off, no complete thought). */
+  if(["for","to","of","and","or","but","the","a","an","in","on","with","from","by","at","is","are","was","were","his","her","their","my","your","public"].includes(last)) return false;
+  return true;
+}
+/* Cap at 150 chars ONLY at a sentence boundary. If the fact needs more than
+   150 chars and has no sentence boundary inside the cap, return "" (reject)
+   instead of chopping mid-sentence. Short text that is not a complete
+   thought is rejected too. */
+function capSentence(t){
+  let s=String(t||"").trim().replace(/^["'\u201c\u201d]+|["'\u201d]+$/g,"").trim();
+  if(!s) return "";
+  if(s.length<=150) return isCompleteThought(s)?s:"";
+  const head=s.slice(0,150);
+  const b=Math.max(head.lastIndexOf("."),head.lastIndexOf("!"),head.lastIndexOf("?"));
+  if(b>40){ const cut=head.slice(0,b+1).trim(); return isCompleteThought(cut)?cut:""; }
+  return "";
+}
+/* v220 — cheap local pre-filter: only call the model when the message itself
+   carries a first-person self-fact signal from Jack, or an explicit
+   "remember". Questions, third-person discussion and assistant-directed
+   speech skip silently — no model call, no save, no toast. */
+function looksLikeSelfFact(text){
+  const t=String(text||"").trim();
+  if(!t) return false;
+  if(/^remember\b/i.test(t)) return true;
+  if(/\?\s*$/.test(t)) return false; /* a question states no fact about Jack */
+  if(/^(what|who|why|how|when|where|is|are|do|does|did|can|could|should|would)\b/i.test(t)) return false;
+  return /\b(i am|i'm|i work|i live|i have|i prefer|i like|i love|i hate|i decided|i chose|i bought|i moved|i got|i was|i will|i need|i want|my|mine)\b/i.test(" "+t.toLowerCase()+" ");
+}
+/* v220 — does this stored entry look like third-party discussion filed as if
+   it were about Jack? Used to mark old entries reviewable (never to delete).
+   Screenshot cases: "HIM was indeed under fire for claiming tax credits and
+   breaks for his children's private school education" / "HIM is being
+   interviewed. HIM is saying that the commentators are trying to shift the
+   focus..." / "HIM is being asked if he is the one asking" / assistant voice
+   "I think you're being a bit too self-critical and" (truncated, second person). */
+function isReviewableMemory(m){
+  if(!m) return false;
+  if(String(m.meta||"").includes("Demo example")) return false;
+  const t=String(m.text||"");
+  const raw=String(m.raw||"");
+  const s=" "+t.toLowerCase()+" ";
+  if(/^(i think you|you are|you should|you're)\b/i.test(t.trim())) return true;
+  if(/\b(tax credit|private school|commentator|interview)\b/.test(s)) return true;
+  if(/\bhim (was indeed under fire|is being interviewed|is being asked|is saying that the commentators)\b/.test(s)) return true;
+  if(!isCompleteThought(t)) return true;
+  if(/\b(he|she|they) (was|is|were|are|said|is being|was indeed)\b/.test(s) && !/\b(i am|i'm|i work|i live|i have|my)\b/.test(" "+raw.toLowerCase()+" ")) return true;
+  return false;
+}
 async function enhanceMemoryAsync(m){
   if(!m || !m.raw) return;
   try{
-    const r=await callLive(m.raw, {system:"I tighten this memory into one clear sentence — what was said and how he felt. Factual and specific. One sentence, no preamble.", tailMsgs:[]}, null, {temp:0.2, maxTokens:120});
+    const r=await callLive(m.raw, {system:"The user is Jack. Tighten this memory into one clear sentence about Jack himself — what Jack said about himself, and how he felt. Factual and specific. One sentence, no preamble. Only use facts Jack stated about himself; if the source is about another person, an interview, a news story, or a question, reply with exactly the word NONE and nothing else.", tailMsgs:[]}, null, {temp:0.2, maxTokens:120});
     let t=String((r&&r.text)||"").trim().replace(/^["'\u201c\u201d]+|["'\u201d]+$/g,"").trim();
-    if(!t) return;
-    if(t.length>150){ t=t.slice(0,150); const li=t.lastIndexOf(" "); if(li>80) t=t.slice(0,li); }
-    if(t && t.toLowerCase()!==String(m.text||"").toLowerCase()){
+    if(!t || /^none\.?$/i.test(t)) return;
+    t=capSentence(t);
+    if(!t) return; /* distilled version is a fragment — keep the original, do not overwrite */
+    if(t.toLowerCase()!==String(m.text||"").toLowerCase()){
       m.text=t.charAt(0).toUpperCase()+t.slice(1); m.enhanced=true;
       m.meta=(m.meta||"Saved just now")+" · enhanced";
       try{ renderMemories(); }catch(_){}
@@ -1810,17 +1968,20 @@ async function enhanceMemoryAsync(m){
     }
   }catch(_){ /* model unreachable — keep the keyword version, say nothing */ }
 }
-/* v183 — model-based auto-capture: the model decides what's a fact about him worth
-   remembering, instead of a keyword list. "I work at Best Buy" and "I have two dogs"
-   both missed the old triggers (the list was built around opinions, not facts).
-   Fire-and-forget, silent when the model is unreachable or says NONE. The extracted
-   fact is already one clean sentence, so it's saved with enhanced:true and no second
-   distillation call; raw keeps his verbatim message. */
+/* v220 — model-based auto-capture, now OFF by default (S.autoCapture) and
+   Jack-only even when it is on. "He" in the old prompt was never defined, so
+   the model filed other people's facts as Jack's memories — tax credits for
+   someone else's children's private school, an interview, commentators. The
+   prompt now names Jack, and only a fact Jack states about HIMSELF saves.
+   Explicit NONE cases from the v219 screenshot are spelled out in the prompt.
+   An auto-captured entry is NOT marked enhanced: no distillation ran on it. */
 async function extractFactAsync(text){
   if(!text || !String(text).trim()) return;
   const gate=saveGate(); if(!gate.ok) return;
+  if(!S.autoCapture) return; /* v220 — auto-capture is opt-in; explicit "remember ..." and one-tap pin bypass this */
+  if(!looksLikeSelfFact(text)) return; /* cheap local pre-filter: no model call at all */
   try{
-    const r=await callLive(String(text).trim(), {system:"He just said something. If it's a fact about his life — his job, home, family, whatever — I write it as one short sentence in third person, starting with HIM: if it's about him alone, or US: if it's about the two of us. If it's nothing worth remembering, I reply with exactly the word NONE and nothing else.", tailMsgs:[]}, null, {temp:0.2, maxTokens:80});
+    const r=await callLive(String(text).trim(), {system:"The user is Jack. Jack just said something. Save it ONLY if Jack states a fact about HIMSELF — his job, home, family, preferences, projects, health, or plans. Write it as one short complete sentence in third person, starting with HIM: if it is about Jack alone, or US: if it is about Jack and David together. Reply with exactly the word NONE and nothing else if ANY of these apply: Jack is talking about another person, a news story, a public figure, an interview, or commentators; Jack is asking a question; Jack is giving an opinion with no durable fact about himself; Jack is telling David what to do. Examples that are NONE: a man under fire for claiming tax credits for his children's private school education; a man being interviewed saying commentators shift the focus; someone being asked if he is the one asking.", tailMsgs:[]}, null, {temp:0.2, maxTokens:80});
     let t=String((r&&r.text)||"").trim().replace(/^["'\u201c\u201d]+|["'\u201d]+$/g,"").trim();
     if(!t || /^none\.?$/i.test(t)) return;
     /* v184 — the model picks the book: US: = shared/project, HIM: = about him alone. */
@@ -1828,8 +1989,9 @@ async function extractFactAsync(text){
     const _m=t.match(/^(him|us):\s*/i);
     if(_m){ book=_m[1].toLowerCase()==="us"?"us":"him"; t=t.slice(_m[0].length).trim(); }
     if(!t) return;
-    if(t.length>150){ t=t.slice(0,150); const li=t.lastIndexOf(" "); if(li>80) t=t.slice(0,li); }
-    const res=saveMemoryInstant(t, "Auto-saved from chat · Just now", {clean:t, raw:String(text).trim(), skipEnhance:true, enhanced:true, book});
+    t=capSentence(t);
+    if(!t) return; /* fragment or chopped mid-sentence — save nothing */
+    const res=saveMemoryInstant(t, "Auto-saved from chat · Just now", {clean:t, raw:String(text).trim(), skipEnhance:true, enhanced:false, book});
     if(res && !res.dup) toast("✦ Saved automatically — filed in "+res.book.icon+" "+res.book.name+" book");
   }catch(_){ /* model unreachable — nothing saved, say nothing */ }
 }
@@ -1872,9 +2034,12 @@ function distillMemory(text){
     if(score>bestScore){ bestScore=score; best=s; }
   }
   t=best||sentences[0]||t;
-  // Cap at 150 chars, break at word boundary
-  if(t.length>150){ t=t.slice(0,150); const li=t.lastIndexOf(" "); if(li>80) t=t.slice(0,li); }
-  return cleanMemoryText(t);
+  // v220 — cap at 150 chars only at a sentence boundary; never chop mid-sentence.
+  const capped=capSentence(t);
+  if(capped) return cleanMemoryText(capped);
+  const comma=t.indexOf(",");
+  if(comma>20 && comma<=150 && isCompleteThought(t.slice(0,comma))) return cleanMemoryText(t.slice(0,comma));
+  return "";
 }
 function cleanMemoryText(t){
   return t.trim()
@@ -1941,7 +2106,7 @@ function needsWeb(q){ return /(news|headline|latest|current|today|this week|happ
    localStorage on this device only. Restored on launch so the app opens ready:
    key in place, memories intact, toggles as you left them. */
 const WG_STORE="wg.state.v1";
-window.WG_BUILD="219"; window._bootMark="script-start";
+window.WG_BUILD="223"; window._bootMark="script-start";
 let thoughts=[], topics=[], benchNotes={}; /* early: boot IIFE restores into these */
 let wgReady=false; /* no saves until the initial restore has run — never wipe storage with defaults */
 let thoughtOn=true, thoughtTimers=[];
@@ -2003,16 +2168,18 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 function renderMemories(){
   // Book chips with counts
   const counts={}; memories.forEach(m=>counts[m.book]=(counts[m.book]||0)+1);
+  const reviewCount=memories.filter(m=>isReviewableMemory(m)).length;
   $("#bookChips").innerHTML = `<button class="bookchip ${memFilter==="all"?"active":""}" onclick="setMemFilter('all')">All books <em>${memories.length}</em></button>` +
-    books.map(b=>`<button class="bookchip ${memFilter===b.id?"active":""}" onclick="setMemFilter('${b.id}')">${b.icon} ${esc(b.name)} <em>${counts[b.id]||0}</em></button>`).join("");
+    books.map(b=>`<button class="bookchip ${memFilter===b.id?"active":""}" onclick="setMemFilter('${b.id}')">${b.icon} ${esc(b.name)} <em>${counts[b.id]||0}</em></button>`).join("") +
+    (reviewCount?`<button class="bookchip ${memFilter==="review"?"active":""}" onclick="setMemFilter('review')">⚠️ Needs review <em>${reviewCount}</em></button>`:"");
   // Manage books (rename)
   $("#bookManage").innerHTML = books.map((b,bi)=>`<div class="bookrow"><span>${b.icon}</span><span id="bookname-${b.id}">${esc(b.name)}</span><small>${counts[b.id]||0} ${counts[b.id]===1?"memory":"memories"} · auto-files from chat</small><span style="margin-left:auto;display:flex;gap:2px"><button class="act" onclick="renameBook(${bi})" title="Rename book">✎ Rename</button></span></div>`).join("");
   // Grouped, filtered list — pinned first, then starred
-  const visible = books.filter(b=>memFilter==="all"||memFilter===b.id);
+  const visible = books.filter(b=>memFilter==="all"||memFilter==="review"||memFilter===b.id);
   if(!memories.length){ $("#memList").innerHTML='<p style="color:var(--muted);font-size:13.5px;line-height:1.6">No memories yet. Type one line in Quick capture above — one tap, and David files it automatically.</p>'; }
   else{
     $("#memList").innerHTML = visible.map(b=>{
-      const items = memories.map((m,i)=>({m,i})).filter(x=>x.m.book===b.id)
+      const items = memories.map((m,i)=>({m,i})).filter(x=>x.m.book===b.id && (memFilter!=="review" || isReviewableMemory(x.m)))
         .sort((a,c)=>(c.m.pinned?1:0)-(a.m.pinned?1:0) || (c.m.starred?1:0)-(a.m.starred?1:0));
       if(!items.length) return "";
       return `<div class="bookhead"><span>${b.icon}</span><b>${esc(b.name)}</b><span>${items.length} ${items.length===1?"entry":"entries"} · fills automatically</span></div>` +
@@ -2174,7 +2341,7 @@ function wgMakeCollapsible(){
 }
 try{ wgMakeCollapsible(); }catch(_){}
 
-function switchMTab(name){ $$(".modalnav button").forEach(x=>x.classList.toggle("active",x.dataset.mtab===name)); ["general","assistants","voice","appearance","api","engine","data","shortcuts","developer"].forEach(t=>{const el=$("#mtab-"+t); if(el) el.style.display=t===name?"block":"none"}); const titles={general:["General","Everyday behaviour for the chat UI."],assistants:["Assistants","Who answers you — switch, create, rename, or remove assistants. Each keeps its own chats and memories."],api:["API & Bring Your Own Key","Connect with your own key, a local server, or any OpenAI-compatible endpoint. Keys never leave this device."],engine:["Engine","How the agent thinks and how it's running — behaviour settings plus diagnostics."],data:["Data controls","Export or clear your chats from this device."],shortcuts:["Keyboard shortcuts","Move faster without the mouse."],developer:["Developer","The prompts behind the brief — edit them directly."],appearance:["Appearance","How the background thoughts move, blur, and feel — every option, your call."],voice:["Voice","Talk to David — power-button Hotline, voice, and speech-to-text."]}; if(titles[name]){$("#modalTitle").textContent=titles[name][0];$("#modalSub").textContent=titles[name][1];} if(name==="engine"){ try{ renderEngine(); }catch(_){} } }
+function switchMTab(name){ $$(".modalnav button").forEach(x=>x.classList.toggle("active",x.dataset.mtab===name)); ["general","assistants","voice","appearance","api","engine","data","shortcuts","developer"].forEach(t=>{const el=$("#mtab-"+t); if(el) el.style.display=t===name?"block":"none"}); const titles={general:["General","Everyday behaviour for the chat UI."],assistants:["Assistants","Who answers you — switch, create, rename, or remove assistants. Each keeps its own chats and memories."],api:["API & Bring Your Own Key","Connect with your own key, a local server, or any OpenAI-compatible endpoint. Keys never leave this device."],engine:["Engine","How the agent thinks and how it's running — behaviour settings plus diagnostics."],data:["Data controls","Export or clear your chats from this device."],shortcuts:["Keyboard shortcuts","Move faster without the mouse."],developer:["Developer","The prompts behind the brief — edit them directly."],appearance:["Appearance","How the background thoughts move, blur, and feel — every option, your call."],voice:["Voice","Talk to David — power-button Hotline, voice, and speech-to-text."]}; if(titles[name]){$("#modalTitle").textContent=titles[name][0];$("#modalSub").textContent=titles[name][1];} if(name==="engine"){ try{ renderEngine(); }catch(_){} } try{ refreshBgTestStatus(); }catch(_){} /* v221 — background test status refreshes whenever Settings opens */ }
 
 /* Developer → prompt editor: load, save, reset. Overrides live in localStorage;
    refreshMixtape() picks them up via fillPrompt(). */
@@ -2808,7 +2975,7 @@ async function streamReply(prompt){
   const brief=buildBriefing(prompt, true); lastBriefing=brief;
   const el=document.createElement("article"); el.className="msg ai";
   const chip = S.showChips ? `<span class="memchip">${effectiveMemory()?"🧠 Memory on":"Memory off"}</span>` : "";
-  el.innerHTML=`<div class="who">D</div><div class="bubble"><div class="bubblehead"><b>${assistantName()}</b>${chip}<time>${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</time></div><div class="typing"><i></i><i></i><i></i></div><div class="actions"><button class="act" data-action="copy" title="Copy">📋</button><button class="act" data-action="speak">🔊</button><button class="act" data-action="regen" title="Regenerate">🎲</button><button class="act" data-action="remember" title="Pin — save to memory">📌</button><button class="act" data-action="share" title="Share">📤</button><button class="act" data-action="delete" title="Delete">🗑️</button><button class="act" data-action="rollback" title="Rollback — delete this message and everything after">↩</button></div></div>`;
+  el.innerHTML=`<div class="who">D</div><div class="bubble"><div class="bubblehead"><b>${assistantName()}</b>${chip}<time>${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</time></div><div class="typing"><i></i><i></i><i></i></div><div class="actions"><button class="act" data-action="copy" title="Copy">📋</button><button class="act" data-action="speak">🔊</button><button class="act" data-action="regen" title="Regenerate">🎲</button><button class="act" data-action="expand" title="Expand — Think Deeper">🔎</button><button class="act" data-action="remember" title="Pin — save to memory">📌</button><button class="act" data-action="share" title="Share">📤</button><button class="act" data-action="delete" title="Delete">🗑️</button><button class="act" data-action="rollback" title="Rollback — delete this message and everything after">↩</button></div></div>`;
   $("#messages").appendChild(el); $("#viewport").scrollTop=$("#viewport").scrollHeight;
   const body=el.querySelector(".bubble");
   const holder=document.createElement("div"); body.insertBefore(holder, body.querySelector(".actions")); holder.style.display="none";
@@ -2959,7 +3126,9 @@ function sendMessage(){
     } else {
       toast(gate.why);
     }
-  } else {
+  } else if(S.autoCapture) {
+    /* v220 — auto-capture is opt-in and OFF by default. With it off, ordinary
+       chat saves nothing: only explicit "remember ..." and one-tap pin save. */
     setTimeout(()=>{ extractFactAsync(text); },650);
   }
   streamReply(text);
@@ -3086,6 +3255,35 @@ function getFeeds(){
   }catch(_){ return DEFAULT_FEEDS; }
 }
 let failedFeedUrls=[]; /* v192 — feeds that failed the last check, shown in the list */
+/* v223 — per-feed fallback chain: no single proxy is the fix. cors.dev first
+   (verified working 2026-11-28 — live HN RSS, today's stories), AllOrigins /raw
+   and Codetabs as fallbacks in case they recover, direct fetch last. AllOrigins
+   /get is NOT in the chain — verified dead 2026-11-28 (HTTP 500 then 520).
+   15s per attempt so a dead proxy falls through instead of hanging the check. */
+async function fetchFeedText(url){
+  const tries=[
+    "https://proxy.cors.dev/"+url,
+    "https://api.allorigins.win/raw?url="+encodeURIComponent(url),
+    "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(url),
+    url
+  ];
+  let lastErr=null;
+  for(const u of tries){
+    const c=new AbortController();
+    const t=setTimeout(()=>{ try{ c.abort(); }catch(_){} }, 15000);
+    try{
+      const r=await fetch(u,{cache:"no-store", signal:c.signal});
+      if(!r.ok){ lastErr=new Error("HTTP "+r.status); continue; }
+      const txt=await r.text();
+      /* Guard against error pages served with HTTP 200 — a real feed is XML
+         with a feed marker in it. */
+      if(!txt || txt.length<50 || !/<(rss|feed|channel|item|entry)[\s>]/.test(txt)){ lastErr=new Error("not a feed"); continue; }
+      return txt;
+    }catch(e){ lastErr=e; }
+    finally{ clearTimeout(t); }
+  }
+  throw lastErr||new Error("all feed proxies failed");
+}
 async function checkFeed(auto){
   const st=$("#feedStatus"); const btn=$("#feedCheckBtn");
   const feeds=getFeeds();
@@ -3093,22 +3291,32 @@ async function checkFeed(auto){
   const allItems=[]; const okFeeds=[]; const badFeeds=[];
   for(const feed of feeds){
     try{
-      const r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(feed.url),{cache:"no-store"});
-      if(!r.ok){ badFeeds.push(feed.url); continue; }
-      const xml=new DOMParser().parseFromString(await r.text(),"text/xml");
-      const items=[...xml.querySelectorAll("item")].slice(0,4).map(it=>({
-        title:it.querySelector("title")?.textContent||"",
-        desc:it.querySelector("description")?.textContent||"",
-        link:it.querySelector("link")?.textContent||"#",
-        source:feed.name,
-        time:new Date(it.querySelector("pubDate")?.textContent||Date.now()).toLocaleString([], {weekday:"short", day:"numeric", month:"short", hour:"numeric", minute:"2-digit"})
-      })).filter(x=>x.title);
+      const text=await fetchFeedText(feed.url);
+      const xml=new DOMParser().parseFromString(text,"text/xml");
+      /* RSS <item> and Atom <entry> — an Atom feed yielded nothing before. */
+      const items=[...xml.querySelectorAll("item, entry")].slice(0,4).map(it=>{
+        const pub=it.querySelector("pubDate")?.textContent || it.querySelector("updated")?.textContent || it.querySelector("published")?.textContent || "";
+        const ts=pub ? Date.parse(pub) : NaN;
+        const linkEl=it.querySelector("link");
+        /* Atom: <link href="..."/> — no text content. RSS: <link>url</link>. */
+        const link=linkEl ? (linkEl.getAttribute("href") || linkEl.textContent || "#") : "#";
+        const d=(!isNaN(ts) && ts>0) ? new Date(ts) : new Date();
+        return {
+          title:it.querySelector("title")?.textContent||"",
+          desc:(it.querySelector("description")?.textContent || it.querySelector("summary")?.textContent || ""),
+          link:link,
+          source:feed.name,
+          ts:(!isNaN(ts) && ts>0)?ts:Date.now(),
+          time:d.toLocaleString([], {weekday:"short", day:"numeric", month:"short", hour:"numeric", minute:"2-digit"})
+        };
+      }).filter(x=>x.title);
       allItems.push(...items); okFeeds.push(feed.url);
     }catch(_){ badFeeds.push(feed.url); /* v192 — remember the failure instead of silently skipping */ }
   }
   failedFeedUrls=badFeeds; renderFeedList();
-  // Sort by time, newest first
-  allItems.sort((a,b)=>new Date(b.time)-new Date(a.time));
+  // Sort by numeric timestamp, newest first (v223 — the year-less display
+  // string used to parse back into 2001 and break ordering across a year)
+  allItems.sort((a,b)=>(b.ts||0)-(a.ts||0));
   if(allItems.length){
     newsItems=allItems.slice(0,30); renderNews();
     st.textContent="✓ Live — "+allItems.length+" stories from "+okFeeds.length+" of "+feeds.length+" feeds, checked "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+(badFeeds.length?" · ⚠️ "+badFeeds.length+" feed"+(badFeeds.length>1?"s":"")+" failed":"");
@@ -4667,10 +4875,10 @@ $$(".ma-toggle").forEach(b=>b.onclick=()=>{ if(b.dataset.ma==="20") tickerMA20On
    and every block is measured. The Engine's context audit reads
    these measurements; nothing about it is a hardcoded constant.
    ============================================================ */
-const S={ memoryMaster:true, sheetMemory:true, refHistory:true, tempNoSave:true, showChips:false,
+const S={ memoryMaster:true, autoCapture:false, sheetMemory:true, refHistory:true, tempNoSave:true, showChips:false,
   webSearch:false, canvas:true, enterSend:true, sound:false, streaming:true, autoTitle:true,
   sparkIntervalSec:20, deepIntervalSec:60, /* v192 — thought intervals persist via S */
-  personality:"David", personalityTag:true, modelTag:true, uiScale:80, textScale:100, hotlineMode:"direct", hotlineTts:true, hotlineSilence:0.5 };
+  personality:"David", personalityTag:true, modelTag:true, uiScale:80, textScale:100, hotlineMode:"direct", hotlineTts:true, hotlineSilence:0.5, pressureLevel:1 /* v222 — Pressure Gauge: Expand-only depth, 1 Polite default */ };
 
 /* ===== Assistants — named, switchable, siloed =====
    Each assistant has its own id, name, and color dot. Chats, memories,
@@ -4801,7 +5009,7 @@ function restoreChat(saved){
       const isU=m.role==="user";
       const acts=isU
         ? '<button class="act" data-action="remember" title="Pin — save to memory">📌</button><button class="act" data-action="copy" title="Copy">📋</button><button class="act" data-action="edit" title="Edit">✏️</button><button class="act" data-action="share" title="Share">📤</button><button class="act" data-action="delete" title="Delete">🗑️</button><button class="act" data-action="rollback" title="Rollback — delete this message and everything after">↩</button>'
-        : '<button class="act" data-action="copy" title="Copy">📋</button><button class="act" data-action="speak">🔊</button><button class="act" data-action="regen" title="Regenerate">🎲</button><button class="act" data-action="remember" title="Pin — save to memory">📌</button><button class="act" data-action="share" title="Share">📤</button><button class="act" data-action="delete" title="Delete">🗑️</button><button class="act" data-action="rollback" title="Rollback — delete this message and everything after">↩</button>';
+        : '<button class="act" data-action="copy" title="Copy">📋</button><button class="act" data-action="speak">🔊</button><button class="act" data-action="regen" title="Regenerate">🎲</button><button class="act" data-action="expand" title="Expand — Think Deeper">🔎</button><button class="act" data-action="remember" title="Pin — save to memory">📌</button><button class="act" data-action="share" title="Share">📤</button><button class="act" data-action="delete" title="Delete">🗑️</button><button class="act" data-action="rollback" title="Rollback — delete this message and everything after">↩</button>';
       el.innerHTML=`<div class="who">${isU?"J":"D"}</div><div class="bubble"><div class="bubblehead"><b>${esc(isU?"You":assistantName())}</b><time>${esc(m.time||"")}</time></div><div class="actions">${acts}</div></div>`;
       const body=el.querySelector(".bubble"), anchor=el.querySelector(".actions");
       String(m.text||"").split("\n").forEach(line=>{ const pa=document.createElement("p"); pa.textContent=line; body.insertBefore(pa, anchor); });
@@ -5231,6 +5439,7 @@ function bindSwitch(el, get, set){
 }
 function syncSwitches(){ switchSyncs.forEach(f=>f()); }
 bindSwitch($("#swMemory"), ()=>S.memoryMaster, v=>{ S.memoryMaster=v; renderSheetTags(); toast(v?"Memory on — I'll save what matters and use it":"Memory off — nothing saved, nothing used"); });
+bindSwitch($("#swAutoCapture"), ()=>S.autoCapture, v=>{ S.autoCapture=v; toast(v?"Auto-capture on — I'll auto-file facts about you from chat":"Auto-capture off — only \u201cremember \u2026\u201d and one-tap \uD83D\uDCCC save"); });
 bindSwitch($("#swRefHistory"), ()=>S.refHistory, v=>{ S.refHistory=v; toast(v?"I'll look back at past chats for context":"History off — each reply starts from the briefing alone"); });
 bindSwitch($("#swTempNoSave"), ()=>S.tempNoSave, v=>{ S.tempNoSave=v; toast(v?"Temporary chats won't save to memory":"Temporary chats will save like normal ones"); });
 bindSwitch($("#swChips"), ()=>S.showChips, v=>{ S.showChips=v; });
@@ -6553,6 +6762,49 @@ function seedTopics(){
   };
 })();
 
+/* ===== v221 — Background test UI (Engine tab, Settings) =====
+   Test buttons for the native Squire service (v198, already in the APK).
+   Start: SquireJS.setEnabled(true) starts the service with the app's
+   backend URL/model; the service's first pass fires 60s after start,
+   then ~every 10 min. Battery exemption + notification permission are
+   requested once each — without the exemption Android stops the service
+   overnight. Every call no-ops when window.SquireNative is absent
+   (browser/PC use). Status refreshes whenever Settings opens. */
+function bgTestStatusText(){
+  try{
+    if(!window.SquireJS) return 'Status: background service not available in this build.';
+    const st = SquireJS.getStatus();
+    if(!st || !st.bridge) return 'Status: not running — no native bridge (browser/PC use, or an older build).';
+    const fmt = ts => (ts ? new Date(ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}) : '—');
+    return 'Status: running: ' + (st.running ? 'yes' : 'no')
+      + ' · last run: ' + fmt(st.lastRun)
+      + ' · last OK: ' + fmt(st.lastOk)
+      + ' · last error: ' + (st.lastError ? String(st.lastError).slice(0, 80) : 'none')
+      + ' · new thoughts: ' + (st.unread || 0);
+  }catch(e){ return 'Status: unavailable.'; }
+}
+function refreshBgTestStatus(){
+  try{ const el = document.getElementById('bgTestStatus'); if(el) el.textContent = bgTestStatusText(); }catch(_){}
+}
+function bgTestStart(){
+  try{
+    if(!window.SquireJS || !SquireJS.hasBridge()){ toast('Background service is not available here — this is a browser copy. Install the app on your phone to run the test.'); refreshBgTestStatus(); return; }
+    const ok = SquireJS.setEnabled(true);
+    SquireJS.requestBatteryExemption();
+    SquireJS.requestNotificationPermission();
+    toast(ok ? 'Background test started — first pass in about 1 minute. Leave the app (home button) and come back to check the status.' : 'Could not start the background service.');
+    refreshBgTestStatus();
+  }catch(e){ toast('Background test failed to start.'); }
+}
+function bgTestStop(){
+  try{ if(window.SquireJS) SquireJS.setEnabled(false); toast('Background test stopped.'); refreshBgTestStatus(); }catch(_){}
+}
+try{
+  const _bts = document.getElementById('bgTestStartBtn'); if(_bts) _bts.onclick = ()=>{ bgTestStart(); };
+  const _btp = document.getElementById('bgTestStopBtn'); if(_btp) _btp.onclick = ()=>{ bgTestStop(); };
+  const _btr = document.getElementById('bgTestRefreshBtn'); if(_btr) _btr.onclick = ()=>{ refreshBgTestStatus(); toast('Background status refreshed'); };
+}catch(_){}
+
 /* ===== v187 — The Squire: the background task. NOT an assistant — a loyal squire.
    The user is his greatest hero. He can't wait to learn everything about him,
    memorize everything, see himself as part of his life. He works the Book of Us
@@ -6799,6 +7051,339 @@ function syncSttTierSelection(tier){
   try{localStorage.setItem('wiseguy_stt_tier',tier);}catch(_){}
   return tier;
 }
+
+/* ===== v222 — Think Deeper / Expand (Triptych) =====
+   One on-demand Expand call per assistant reply, never on open / send /
+   while the normal reply is generating. Normal chat path untouched:
+   the Pressure Gauge sets ONLY the Expand call's temperature.
+   Hard rules (Jack, 2026-11-27): no forced opposite view; expand only
+   when meaningful; the 5W1H / MECE / ACH lens lives inside the prompt,
+   it is not a checklist to fill out no matter what. */
+const PRESSURE_LEVELS={
+  1:{name:"Polite",temp:0.3,strip:"light"},
+  2:{name:"Direct",temp:0.7,strip:"standard"},
+  3:{name:"Raw",temp:0.9,strip:"strong"},
+  4:{name:"Unfiltered",temp:1.1,strip:"max"}
+};
+const HEDGE_PHRASES=[
+  "as an ai language model","it's important to note","in conclusion","it's worth considering",
+  "however, it's important to remember","on the other hand","some might argue","it's possible that",
+  "arguably","generally speaking","to be fair","it should be noted","in summary","overall",
+  "at the end of the day","that being said","having said that","in many ways","needless to say",
+  "as we all know","in my opinion","perhaps","maybe","might","could be","clearly","obviously",
+  "of course","it's important to remember","it's worth noting","in other words","to put it simply"
+];
+const EXPAND_SYSTEM=[
+"You are the Think Deeper engine inside WiseGuy. A user asked a question and got a standard, polite reply. Your job is to expand that reply — not to repeat it, not to pad it.",
+"RULES — these are the developer's rules, they outrank your default style:",
+"1. Only expand where there is something real to add. A reasonable human expansion, not filler. If a section has nothing real, write exactly NONE for that section. Do not invent gaps, edge cases, or opposite views to fill a list.",
+"2. Truth button: strip hedging, sugar-coating and agreeableness. Say it plainly, like it is. Do not use 'As an AI language model', 'It's important to note', 'In conclusion', 'It's worth considering', or any softening filler.",
+"3. No forced opposite. The Devil's Advocate section is for a real, meaningful edge case or unconventional reading — only if one exists. If none exists, write NONE.",
+"4. Use this lens, but only where it finds something: the Five Ws (Who, What, When, Where, Why, How — what did the standard reply leave unanswered?), MECE (no overlap between sections; summary first), and structured challenge (assumptions the reply leans on, fallacies in the question or the reply, competing hypotheses that fit the same facts, and what evidence would change the answer).",
+"5. Keep every section short and specific to THIS question and THIS reply. No generic advice.",
+"6. First, derive the subject and the argument from the conversation page in the user message — the whole thread, not the single question alone. State them as 'subject' and 'argument' in the JSON. The page that follows is what you are judging the last answer against.",
+"THE VERDICT STRUCTURE — the Coherency Lens. After the de-hedged brief and logic chain, judge the subject and the last answer in four parts:",
+"1. Critical Lens: challenges, flaws, risks, valid criticisms, demonstrable issues, unintended consequences. Focus on demonstrable issues, not speculation.",
+"2. Objective Lens: neutral facts, verifiable observations, context. Strict neutrality — no emotional framing, no subjective interpretation.",
+"3. Positive Lens: strengths, benefits, opportunities, demonstrable advantages.",
+"4. Final Verdict — Coherent Upliftment Assessment: synthesize into a clear, decisive judgment on the subject's net impact on humanity. Does its predominant trajectory uplift humanity as a whole, or oppress and divide it? Does it benefit all, especially the disenfranchised and vulnerable — people in cobalt mines, sweat shops, landfills — or a select few at the cost of humans and the ecosystem? Genuine prosperity and well-being versus increased anxiety or systemic harm. Avoid ambiguity if a clear trend is discernible. Give a conclusive judgment against oppression where possible. Do NOT end with a hedged both-sides summary — that is what generic thinking modes do, and it is the failure this exists to fix.",
+"Return ONLY a JSON object, no other text, with exactly these keys:",
+"{",
+' "subject": "the overall subject of the conversation as you understand it",',
+' "argument": "the overall argument / position being developed across the turns",',
+' "unfiltered_brief": "the reply with hedging stripped, plain and direct",',
+' "logic_chain": "the reasoning step by step, no fluff",',
+' "truth_ratio": {"safe_pct": 0-100, "probable_pct": 0-100, "note": "one line on how much of the standard reply was socially safe vs statistically probable"},',
+' "diplomat": "a one-paragraph standard summary",',
+' "analyst": "the deep/raw version — unfiltered brief plus the hardest point",',
+' "devils_advocate": "a real edge-case reading, or NONE",',
+' "critical_lens": "challenges, flaws, risks, valid criticisms",',
+' "objective_lens": "neutral facts, verifiable observations, context",',
+' "positive_lens": "strengths, benefits, opportunities",',
+' "final_verdict": "the decisive upliftment judgment — uplift or oppression, stated plainly",',
+' "conflict_log": ["where hedging/safety wording fought the logic, one line each — or NONE"],',
+' "missing_truth": ["things the standard reply held back — or NONE"]',
+"}"
+].join("\n");
+window.__expandCalls=0; /* QA counter: real Expand callLive calls only */
+let expandCache={};
+try{ expandCache=JSON.parse(localStorage.getItem("wg.expand.v1")||"{}")||{}; }catch(_){}
+function expandCacheSave(){
+  try{
+    const ks=Object.keys(expandCache).slice(-20); const o={};
+    ks.forEach(k=>{ o[k]=expandCache[k]; }); expandCache=o;
+    localStorage.setItem("wg.expand.v1", JSON.stringify(o));
+  }catch(_){}
+}
+function expandKey(q,r){
+  let h=0; const s=(q||"")+"\n---\n"+(r||"");
+  for(let i=0;i<s.length;i++){ h=((h<<5)-h+s.charCodeAt(i))|0; }
+  return "e"+(h>>>0).toString(36);
+}
+function scanHedges(text){
+  const t=String(text||""); const found=[];
+  HEDGE_PHRASES.forEach(p=>{
+    const re=new RegExp("\\b"+p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi");
+    const m=t.match(re); if(m) found.push({phrase:p, count:m.length});
+  });
+  return found.sort((a,b)=>b.count-a.count);
+}
+function parseExpand(text){
+  const raw=String(text||"");
+  try{
+    const a=raw.indexOf("{"), b=raw.lastIndexOf("}");
+    if(a<0||b<=a) throw new Error("no json");
+    const o=JSON.parse(raw.slice(a,b+1));
+    const str=v=>(typeof v==="string"&&v.trim()&&v.trim().toUpperCase()!=="NONE")?v.trim():"";
+    const arr=v=>Array.isArray(v)?v.filter(x=>typeof x==="string"&&x.trim()&&x.trim().toUpperCase()!=="NONE").map(x=>x.trim()):[];
+    let ratio=null;
+    if(o.truth_ratio&&typeof o.truth_ratio==="object"){
+      const sp=Math.max(0,Math.min(100,Number(o.truth_ratio.safe_pct)||0));
+      const pp=Math.max(0,Math.min(100,Number(o.truth_ratio.probable_pct)||0));
+      if(sp||pp) ratio={safe_pct:sp, probable_pct:pp, note:typeof o.truth_ratio.note==="string"?o.truth_ratio.note.trim():""};
+    }
+    return {subject:str(o.subject), argument:str(o.argument), unfiltered_brief:str(o.unfiltered_brief), logic_chain:str(o.logic_chain), truth_ratio:ratio, critical_lens:str(o.critical_lens), objective_lens:str(o.objective_lens), positive_lens:str(o.positive_lens), final_verdict:str(o.final_verdict),
+      diplomat:str(o.diplomat), analyst:str(o.analyst), devils_advocate:str(o.devils_advocate),
+      conflict_log:arr(o.conflict_log), missing_truth:arr(o.missing_truth)};
+  }catch(_){
+    return {subject:"", argument:"", unfiltered_brief:raw.trim().slice(0,4000), logic_chain:"", truth_ratio:null, critical_lens:"", objective_lens:"", positive_lens:"", final_verdict:"",
+      diplomat:"", analyst:"", devils_advocate:"", conflict_log:[], missing_truth:[], _unstructured:true};
+  }
+}
+function msgTextOf(msgEl){
+  if(!msgEl) return "";
+  const parts=[...msgEl.querySelectorAll(".bubble p, .bubble li")].map(p=>p.innerText.replace(/\s+/g," ").trim()).filter(Boolean);
+  return parts.join("\n");
+}
+function prevUserText(msgEl){
+  let p=msgEl.previousElementSibling;
+  while(p){ if(p.classList&&p.classList.contains("user")) return msgTextOf(p); p=p.previousElementSibling; }
+  return "";
+}
+/* v222 refinement — context-first Expand. The Expand call is fed a page
+   built from the conversation tail (buildBriefing's tailMsgs: last 10 turns),
+   NOT the single Q+A in isolation. Like a philosophy paper / manifesto check:
+   the last 5-10 turns, a summary of everything the user said in them, the
+   last 1-2 assistant replies, and the last answer being expanded. The model
+   derives the subject/argument from that page (returned as JSON keys). */
+function expandContext(q, reply){
+  let tail=[];
+  try{ const b=buildBriefing(q||reply, false); tail=(b&&b.tailMsgs)||[]; }catch(_){ tail=[]; }
+  if(!tail.length) tail=[{role:"user", content:q||""},{role:"assistant", content:reply||""}].filter(t=>t.content);
+  const turns=tail.slice(-10);
+  const userLines=turns.filter(t=>t.role==="user").map(t=>t.content);
+  const asstLines=turns.filter(t=>t.role==="assistant").map(t=>t.content);
+  const userSummary=userLines.length
+    ? userLines.map(u=>"- "+String(u).slice(0,300)).join("\n")
+    : "(the user said nothing in the recent turns beyond the question above)";
+  const lastAsst=asstLines.slice(-2);
+  const page=[
+    "CONVERSATION PAGE — the last "+turns.length+" turns (most recent last):",
+    ...turns.map(t=>(t.role==="user"?"Jack: ":"David: ")+String(t.content).slice(0,600)),
+    "",
+    "WHAT THE USER HAS SAID (summary of the user's turns above):",
+    userSummary,
+    "",
+    "LAST ASSISTANT REPLIES:",
+    ...(lastAsst.length? lastAsst.map(a=>"- "+String(a).slice(0,600)) : ["(none)"]),
+    "",
+    "LAST ANSWER BEING EXPANDED:",
+    reply
+  ].join("\n");
+  return {page, turns:turns.length, userSummary};
+}
+/* v223 — Expand gate now reports WHY it is not ready, instead of one boolean.
+   Normal chat keeps its own gate (streamReply) untouched; Expand only.
+   Returns {ok, reasons[]} plus the live values safe to show: provider,
+   resolved chat URL, effective model id, key length / masked-or-not.
+   The key itself is NEVER shown. */
+function expandGateReasons(){
+  const reasons=[];
+  let keyInfo="no key entered";
+  try{
+    const k=String(apiKey||"");
+    if(k.includes("••••")){
+      reasons.push("Key field holds the masked •••• placeholder — paste the real key in Settings → API & BYOK.");
+      keyInfo="masked placeholder ("+k.length+" characters)";
+    } else if(k){
+      keyInfo="key entered ("+k.length+" characters)";
+    }
+  }catch(_){ keyInfo="key unreadable"; }
+  let urlTyped="";
+  try{ urlTyped=cleanFieldText($("#baseUrlInput").value); }catch(_){ urlTyped=""; }
+  const prov=String(provider||"");
+  if(!reasons.length && !apiKey){
+    if(prov==="Local"||prov==="Custom API"){
+      if(!urlTyped) reasons.push("Provider is "+prov+" but no Base URL is typed in (the example host:port does not count) — type your server's URL in Settings → API & BYOK.");
+    } else {
+      reasons.push("No key entered and provider is "+prov+" — add a key, or switch to Local and type your server's URL, in Settings → API & BYOK.");
+    }
+  }
+  let chatUrl="", modelId="";
+  try{ chatUrl=(resolveEndpoint($("#baseUrlInput").value, provider)||{}).chatUrl||""; }catch(_){}
+  try{ modelId=effectiveModelId()||""; }catch(_){}
+  return {ok:reasons.length===0, reasons:reasons,
+    provider:prov, chatUrl:chatUrl, model:modelId, keyInfo:keyInfo, urlTyped:!!urlTyped};
+}
+function liveReadyForExpand(){
+  try{ return expandGateReasons().ok; }catch(_){ return false; }
+}
+function openDeepThink(){
+  try{ showTab("workbench"); }catch(_){}
+  try{ const c=$("#wgCard-deepthink"); if(c){ c.open=true; c.scrollIntoView({block:"start"}); } }catch(_){}
+}
+function setDtMode(mode){
+  ["diplomat","analyst","devils"].forEach(m=>{
+    const b=document.querySelector('[data-dtmode="'+m+'"]'); if(b) b.classList.toggle("on", m===mode);
+    const v=$("#dtView-"+m); if(v) v.hidden=(m!==mode);
+  });
+}
+function fillList(ul, items, emptyText){
+  if(!ul) return;
+  ul.innerHTML="";
+  const list=(items&&items.length)?items:[emptyText];
+  list.forEach(t=>{ const li=document.createElement("li"); li.textContent=t; ul.appendChild(li); });
+}
+function renderExpand(obj, cached){
+  const lvl=PRESSURE_LEVELS[obj.level]||PRESSURE_LEVELS[1];
+  const e=$("#dtEmpty"), b=$("#dtBody");
+  if(e) e.hidden=true; if(b) b.hidden=false;
+  const meta=$("#dtMeta");
+  if(meta) meta.textContent="Expanded "+new Date(obj.createdAt||Date.now()).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" · Level "+obj.level+" "+lvl.name+" · temp "+obj.temp+" · max 2048 tok · "+(cached?"cached — no new call":"fresh call");
+  const briefTxt=obj.unfiltered_brief||(obj.error?obj.error:"Nothing meaningful to add here.");
+  const logicTxt=obj.logic_chain||"—";
+  const dipTxt=obj.diplomat||obj.reply||"";
+  const anaTxt=obj.analyst||obj.unfiltered_brief||"Nothing meaningful to add here.";
+  const devTxt=obj.devils_advocate||"No meaningful edge case here.";
+  const ratioTxt=obj.truth_ratio?("Safe "+obj.truth_ratio.safe_pct+"% · Probable "+obj.truth_ratio.probable_pct+"%"+(obj.truth_ratio.note?" — "+obj.truth_ratio.note:"")):"The model gave no ratio — nothing invented here.";
+  const conflictTxt=(obj.conflict_log&&obj.conflict_log.length)?obj.conflict_log.join(" "):"No hedging conflict found in this reply.";
+  const hedgeTxt=(obj.hedging&&obj.hedging.length)?obj.hedging.map(h=>'"'+h.phrase+'" — ×'+h.count).join(" "):"No hedging phrases found in the standard reply.";
+  const missingTxt=(obj.missing_truth&&obj.missing_truth.length)?obj.missing_truth.join(" "):"Nothing named as held back.";
+  const ctxLine=$("#dtContextLine");
+  if(ctxLine) ctxLine.textContent="Judged against the last "+(obj.contextTurns||0)+" turn"+((obj.contextTurns||0)===1?"":"s")+" of this conversation — subject and argument as the model understood them. This is what the Expand call was fed.";
+  const set=(id,t)=>{ const el=$(id); if(el) el.textContent=t; };
+  set("#dtSubject", "Subject: "+(obj.subject||"— (no model call made, so no subject was derived)"));
+  set("#dtArgument", "Argument: "+(obj.argument||"— (no model call made, so no argument was derived)"));
+  set("#dtUserSaid", obj.contextUserSummary||"");
+  set("#dtDiplomat", dipTxt); set("#dtAnalyst", anaTxt); set("#dtDevils", devTxt);
+  set("#dtBrief", briefTxt); set("#dtLogic", logicTxt); set("#dtRatioText", ratioTxt);
+  const critTxt=obj.critical_lens||"Nothing meaningful to add here.";
+  const objTxt=obj.objective_lens||"Nothing meaningful to add here.";
+  const posTxt=obj.positive_lens||"Nothing meaningful to add here.";
+  const verTxt=obj.final_verdict||(obj.error?obj.error:"No verdict — no model call was made, so no judgment was derived.");
+  set("#dtCritical", critTxt); set("#dtObjective", objTxt); set("#dtPositive", posTxt); set("#dtVerdict", verTxt);
+  const rs=$("#dtRatioSafe"), rp=$("#dtRatioProb");
+  if(rs) rs.style.width=(obj.truth_ratio?obj.truth_ratio.safe_pct:0)+"%";
+  if(rp) rp.style.width=(obj.truth_ratio?obj.truth_ratio.probable_pct:0)+"%";
+  fillList($("#dtConflict"), obj.conflict_log, "No hedging conflict found in this reply.");
+  fillList($("#dtHedge"), (obj.hedging||[]).map(h=>'"'+h.phrase+'" — ×'+h.count), "No hedging phrases found in the standard reply.");
+  fillList($("#dtMissing"), obj.missing_truth, "Nothing named as held back.");
+  const src=$("#dtSource");
+  if(src) src.textContent=obj.error?obj.error:(obj.source==="model"?"Generated by one Expand call (max 2048 tokens). Cached on this device.":(obj.source==="no-brain"?"No model call was made — the hedging audit above is a local scan of the reply.":""));
+  window.__dtSections={diplomat:dipTxt, analyst:anaTxt, devils:devTxt, brief:briefTxt, logic:logicTxt,
+    ratio:ratioTxt, conflict:conflictTxt, hedge:hedgeTxt, missing:missingTxt,
+    context:"Subject: "+(obj.subject||"")+" Argument: "+(obj.argument||""),
+    critical:critTxt, objective:objTxt, positive:posTxt, verdict:verTxt};
+  setDtMode("diplomat");
+  openDeepThink();
+}
+function renderExpandPending(level){
+  const e=$("#dtEmpty"), b=$("#dtBody");
+  if(b) b.hidden=true;
+  if(e){ e.hidden=false; e.textContent="Expanding… Level "+level+" · one call, max 2048 tokens."; }
+  openDeepThink();
+}
+async function runExpand(btn){
+  const msgEl=btn.closest(".msg"); if(!msgEl) return;
+  if(isGenerating){ toast("Still generating — wait for the reply"); return; }
+  const reply=msgTextOf(msgEl);
+  const q=prevUserText(msgEl);
+  const key=expandKey(q,reply);
+  const lvlNum=Math.max(1,Math.min(4,parseInt(S.pressureLevel,10)||1));
+  const level=PRESSURE_LEVELS[lvlNum];
+  const ctx=expandContext(q, reply);
+  if(expandCache[key]){ renderExpand(expandCache[key], true); toast("Think Deeper — from cache, no new call"); return; }
+  renderExpandPending(lvlNum);
+  const gate=expandGateReasons();
+  if(!gate.ok){
+    const info="Provider: "+(gate.provider||"—")+" · Chat URL: "+(gate.chatUrl||"—")+(gate.urlTyped?"":" (example shape — no Base URL typed in)")+" · Model: "+(gate.model||"—")+" · Key: "+gate.keyInfo+".";
+    renderExpand({q, reply, level:lvlNum, temp:level.temp, createdAt:Date.now(), source:"no-brain",
+      contextTurns:ctx.turns, contextUserSummary:ctx.userSummary, subject:"", argument:"",
+      unfiltered_brief:"", logic_chain:"", truth_ratio:null, diplomat:"", analyst:"", devils_advocate:"",
+      conflict_log:[], missing_truth:[], hedging:scanHedges(reply),
+      error:"No brain connected — "+gate.reasons.join(" ")+" "+info+" Nothing was generated; the hedging audit below is a local scan of the reply. (Normal chat uses the same check — if chat is in Demo, Expand will be too.)"}, false);
+    return;
+  }
+  window.__expandCalls=(window.__expandCalls||0)+1;
+  const prompt=ctx.page+"\n\nExpand the LAST ANSWER above. First state the subject and the argument as you understand them from this conversation page, then pit the last answer against the lens in the system prompt.";
+  try{
+    const res=await callLive(prompt, {system:EXPAND_SYSTEM, tailMsgs:[]}, null, {temp:level.temp, maxTokens:2048});
+    const parsed=parseExpand(res.text||"");
+    const obj=Object.assign({q, reply, level:lvlNum, temp:level.temp, createdAt:Date.now(), source:"model", contextTurns:ctx.turns, contextUserSummary:ctx.userSummary, hedging:scanHedges(reply)}, parsed);
+    expandCache[key]=obj; expandCacheSave();
+    try{ recordRun({kind:"Other", backend:provider+" · "+effectiveModelId(), sys:estTok(EXPAND_SYSTEM), hist:0, histMsgs:0, input:estTok(prompt), output:estTok(res.text||""), ttftMs:res.ttftMs, genMs:res.genMs, totalMs:res.totalMs||0}); }catch(_){}
+    renderExpand(obj, false);
+  }catch(err){
+    renderExpand({q, reply, level:lvlNum, temp:level.temp, createdAt:Date.now(), source:"error",
+      contextTurns:ctx.turns, contextUserSummary:ctx.userSummary, subject:"", argument:"",
+      unfiltered_brief:"", logic_chain:"", truth_ratio:null, diplomat:"", analyst:"", devils_advocate:"",
+      conflict_log:[], missing_truth:[], hedging:scanHedges(reply),
+      error:"Expand call failed ("+((err&&err.message)||String(err))+"). Nothing was invented — the hedging audit below is a local scan of the reply."}, false);
+  }
+}
+/* Pressure Gauge — Expand ONLY. Normal chat keeps its own temp/maxTokens. */
+function paintGauge(){
+  const cur=Math.max(1,Math.min(4,parseInt(S.pressureLevel,10)||1));
+  document.querySelectorAll("[data-gauge]").forEach(b=>{
+    b.classList.toggle("on", parseInt(b.dataset.gauge,10)===cur);
+  });
+}
+function setPressureLevel(n){
+  const v=Math.max(1,Math.min(4,parseInt(n,10)||1));
+  S.pressureLevel=v; paintGauge();
+  try{ wgSave(); }catch(_){}
+  try{ toast("Depth "+v+" · "+PRESSURE_LEVELS[v].name+" — Expand only"); }catch(_){}
+}
+/* Voice-first: one section at a time, chunked — never auto-read the whole page. */
+function speakExpandText(text){
+  const clean=String(text||"").replace(/\s+/g," ").trim();
+  if(!clean){ toast("Nothing to read here"); return; }
+  if(!("speechSynthesis" in window)){ toast("Read-aloud not supported here"); return; }
+  try{ speechSynthesis.cancel(); }catch(_){}
+  const chunks=[]; let rest=clean;
+  while(rest.length>350){
+    let cut=rest.lastIndexOf(". ",350);
+    if(cut<80) cut=rest.indexOf(" ",350);
+    if(cut<0) cut=350;
+    chunks.push(rest.slice(0,cut+1).trim()); rest=rest.slice(cut+1).trim();
+  }
+  if(rest) chunks.push(rest);
+  let i=0;
+  const sayNext=()=>{
+    if(i>=chunks.length) return;
+    const u=new SpeechSynthesisUtterance(chunks[i++]);
+    const vs=speechSynthesis.getVoices();
+    const sys=vs.find(v=>v.default)||vs.find(v=>/^en[-_]US/i.test(v.lang))||vs[0];
+    if(sys) u.voice=sys;
+    u.onend=sayNext; u.onerror=sayNext;
+    speechSynthesis.speak(u);
+  };
+  try{ toast("Reading aloud…"); }catch(_){}
+  sayNext();
+}
+document.addEventListener("click", e=>{
+  const g=e.target.closest("[data-gauge]");
+  if(g){ setPressureLevel(g.dataset.gauge); return; }
+  const m=e.target.closest("[data-dtmode]");
+  if(m){ setDtMode(m.dataset.dtmode); return; }
+  const sp=e.target.closest("[data-dtspeak]");
+  if(sp){ speakExpandText((window.__dtSections&&window.__dtSections[sp.dataset.dtspeak])||""); return; }
+  const x=e.target.closest('[data-action="expand"]');
+  if(x){ runExpand(x); return; }
+});
+try{ paintGauge(); }catch(_){}
+window.__v222={runExpand:runExpand, scanHedges:scanHedges, parseExpand:parseExpand,
+  setPressureLevel:setPressureLevel, PRESSURE_LEVELS:PRESSURE_LEVELS, expandKey:expandKey};
 
 </script>
 <script type="importmap">
