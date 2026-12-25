@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Eldridge-Frost/reveries/blob/main/schema/memory.schema.json",
+  "title": "memory",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "pins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fact": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "original": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "superseded_by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact",
+          "source"
+        ]
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "event": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "event"
+        ]
+      }
+    },
+    "working_memory": {
+      "type": "string"
+    },
+    "recent_tail": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "human",
+              "occupant",
+              "system"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ]
+      }
+    }
+  },
+  "required": [
+    "pins",
+    "timeline",
+    "working_memory",
+    "recent_tail"
+  ]
+}
