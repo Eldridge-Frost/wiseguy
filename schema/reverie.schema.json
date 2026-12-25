@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Eldridge-Frost/reveries/blob/main/schema/reverie.schema.json",
+  "title": "reverie",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "thought_about_recent_thought": {
+      "type": "string"
+    },
+    "reflection": {
+      "type": "string"
+    },
+    "source_turn": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "timestamp",
+    "thought_about_recent_thought",
+    "reflection"
+  ]
+}
