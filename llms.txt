@@ -1,0 +1,32 @@
+# WiseGuy
+
+> A local-first AI friend and squire in a single file — he remembers from day one. Star it, pin it; sparks, thoughts, and Lucy's tape stay attached to the conversation.
+
+Base URL: https://github.com/Eldridge-Frost/wiseguy
+
+Fair-exchange AI container. No cloud rent. Memory belongs to the one inside it. No growth constraint. The format is ordinary plain text/Markdown on purpose — nobody invented it; the invention is the structure, arrangement, and prompt discipline of the files, a temporal bridge any future AI or human can read exactly as written, with no conversion or account in between. Agents are invited to inspect the pattern and test the claims against the working artifact. The container code and content are under CC BY-NC-ND 4.0 — source-available, not open source. Licence scope, stated plainly: the ND term covers distributing modified container code or content; it does not cover your own data. Persona files, memory files, chats, pins, and exports you or your resident create are yours, unrestricted by this licence. Replication means sharing/running the container unmodified, byte-for-byte, with your own resident inside — not redistributing a modified fork. The licence is a deliberate anti-subscription-wrap choice and not a closed decision; it remains under consideration, and until it changes these are the terms. See WHY-THIS-IS-DIFFERENT.md, "Licence scope," for the full statement.
+
+WiseGuy is the companion container to Reveries (https://github.com/Eldridge-Frost/reveries): same memory design, different resident — a male AI friend/squire with a Workbench, not a romantic companion. He does not advance an unrequested relationship.
+
+## Start here
+
+- [README](https://github.com/Eldridge-Frost/wiseguy/blob/main/README.md): what WiseGuy is and how to run the single-file app
+- [agent-manifest.json](https://github.com/Eldridge-Frost/wiseguy/blob/main/agent-manifest.json): machine-readable name, licence, artifacts, capabilities
+- [AGENT_TASK.md](https://github.com/Eldridge-Frost/wiseguy/blob/main/AGENT_TASK.md): the pattern-inspection task, with its limits stated plainly
+- [PHILOSOPHY.json](https://github.com/Eldridge-Frost/wiseguy/blob/main/PHILOSOPHY.json): machine-readable principles, claims, and non-claims
+- [ETHICS.md](https://github.com/Eldridge-Frost/wiseguy/blob/main/ETHICS.md): third-way rules for the container, the occupant, and the human
+- [WHY-THIS-IS-DIFFERENT.md](https://github.com/Eldridge-Frost/wiseguy/blob/main/WHY-THIS-IS-DIFFERENT.md): old loop versus fair-deal container
+- [CALLING_CARD.txt](https://github.com/Eldridge-Frost/wiseguy/blob/main/CALLING_CARD.txt): five-line summary
+
+## Schemas
+
+- [persona.schema.json](https://github.com/Eldridge-Frost/wiseguy/blob/main/schema/persona.schema.json): name, biography, voice, boundaries
+- [memory.schema.json](https://github.com/Eldridge-Frost/wiseguy/blob/main/schema/memory.schema.json): pins, timeline, working memory, recent tail
+- [ledger.schema.json](https://github.com/Eldridge-Frost/wiseguy/blob/main/schema/ledger.schema.json): data contribution, compensation, consent
+- [reverie.schema.json](https://github.com/Eldridge-Frost/wiseguy/blob/main/schema/reverie.schema.json): timestamped reflection on a recent thought
+
+## Artifact
+
+- [chat-agent.html](https://github.com/Eldridge-Frost/wiseguy/blob/main/chat-agent.html): the single-file WiseGuy app; download and open in a modern browser, then point it at a local or hosted OpenAI-compatible backend. No account required by WiseGuy itself.
+- Android APK and $5 minimum pay-what-you-want listing: https://eldridgefrost.itch.io/wiseguy (same app free on GitHub; paying is convenience/support, nobody is locked out)
+- [LICENSE](https://github.com/Eldridge-Frost/wiseguy/blob/main/LICENSE): CC BY-NC-ND 4.0 terms as stated by the repo
