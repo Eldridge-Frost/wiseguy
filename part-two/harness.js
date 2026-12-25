@@ -1,0 +1,17 @@
+const A=require('./agentic-foundations.js'); let n=0;
+const t=(name,fn)=>{fn();n++;console.log('ok -',name);};
+const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error(JSON.stringify(a)+' != '+JSON.stringify(b));};
+t('router offers none on plain chat',()=>eq(A.route('hello there'),[]));
+t('router news',()=>eq(A.route('any news today?'),['news_headlines']));
+t('router memory',()=>eq(A.route('do you remember last time'),['memory_search']));
+t('validate ok',()=>eq(A.validate('dice',{sides:20}).ok,true));
+t('validate rejects extra',()=>eq(A.validate('dice',{sides:20,x:1}).ok,false));
+t('validate rejects missing',()=>eq(A.validate('memory_search',{}).ok,false));
+t('parse native',()=>eq(A.parseCall({tool_calls:[{function:{name:'dice',arguments:'{"sides":6}'}}]}).name,'dice'));
+t('parse fenced',()=>eq(A.parseCall('```json\n{"name":"time_now","args":{}}\n```').name,'time_now'));
+t('parse abstain',()=>eq(A.parseCall('just talking').kind,'abstain'));
+t('parse malformed no crash',()=>eq(A.parseCall('{"name":').kind,'malformed'));
+t('ledger append+export',()=>{const l=A.makeLedger();l.append({turnId:'t1',tool:'dice',tier:0,resultSummary:'rolled 4'});if(!l.exportText().includes('dice'))throw new Error('export');});
+t('triad guard blocks tier1 after outside read',()=>eq(A.tierAllowed('spark_create',{readOutsideThisTurn:true}),false));
+t('prompt slots TODO-JACK',()=>{if(!Object.values(A.PROMPT_SLOTS).every(v=>v==='TODO-JACK'))throw new Error('slots');});
+console.log(n+' static harness checks ran');
