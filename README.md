@@ -24,8 +24,8 @@ WiseGuy and Reveries are free and stay free — no subscription, no account, no 
 
 ## Download
 
-- **WiseGuy-v219.apk** — the Android app: [direct APK](https://github.com/Eldridge-Frost/reveries/releases/download/fdroidrepo/repo/WiseGuy-v219.apk) (also in our F-Droid repo — see Install above). Install over the top of the previous build — never uninstall (uninstall wipes your chats and memories).
-- **chat-agent.html** — the whole app in one file (v219). Open it in any modern browser and it runs, no install needed. This is the source of truth — the APK is just a thin wrapper around this file.
+- **WiseGuy-v223.apk** — the Android app (current): [direct APK](https://github.com/Eldridge-Frost/wiseguy/releases/download/v223/WiseGuy-v223.apk) (F-Droid repo above still serves v220 pending phone tests; also on [itch.io](https://eldridgefrost.itch.io/wiseguy), pay-what-you-want, free here). Install over the top of the previous build — never uninstall (uninstall wipes your chats and memories).
+- **chat-agent.html** — the whole app in one file (v223, current). Open it in any modern browser and it runs, no install needed. This is the source of truth — the APK is just a thin wrapper around this file.
 - **screenshots/** — what the app looks like. **SOUL.md**, **PHILOSOPHY-STORAGE.md** and **WHAT-WE-DIDNT-SELL.md** — why it's built this way.
 
 ## What it is
