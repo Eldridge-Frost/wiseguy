@@ -1,7 +1,14 @@
-# WiseGuy — a clean chat frontend for your own AI
+# WiseGuy — the squire: sparks, thoughts, Lucy's tape, the Hotline
 
-Chat with any OpenAI-compatible backend. Bring your own key, point it at a local
-server, or explore in demo mode. Your chats never leave your device.
+WiseGuy is a male AI friend for deep talk — a squire, not a chatbot. He
+remembers from day one: **stars** flag a moment, **pins** save a distilled
+fact with its original kept, **sparks** and **thoughts** stay pinned to their
+turn, **Lucy's tape** keeps the story straight, and automatic summarization
+carries it forward on a **temporal bridge** of plain-text memory files, so
+time to first memory is one tap. Press the power button and the **Hotline**
+answers by voice. Underneath: chat with any OpenAI-compatible backend — bring
+your own key, point it at a local server, or explore in demo mode. Your chats
+never leave your device.
 
 | ![Chat](screenshots/wiseguy-chat.png) | ![Memory](screenshots/wiseguy-memory.png) |
 | --- | --- |
@@ -24,7 +31,7 @@ WiseGuy and Reveries are free and stay free — no subscription, no account, no 
 
 ## Download
 
-- **WiseGuy-v223.apk** — the Android app (current): [direct APK](https://github.com/Eldridge-Frost/wiseguy/releases/download/v223/WiseGuy-v223.apk) (F-Droid repo above still serves v220 pending phone tests; also on [itch.io](https://eldridgefrost.itch.io/wiseguy), pay-what-you-want, free here). Install over the top of the previous build — never uninstall (uninstall wipes your chats and memories).
+- **WiseGuy-v223.apk** — the Android app (current): [direct APK](https://github.com/Eldridge-Frost/wiseguy/releases/download/v223/WiseGuy-v223.apk) (F-Droid repo above still serves v220 pending phone tests; also on [itch.io](https://eldridgefrost.itch.io/wiseguy), $5 minimum pay-what-you-want, free here on GitHub). Install over the top of the previous build — never uninstall (uninstall wipes your chats and memories).
 - **chat-agent.html** — the whole app in one file (v223, current). Open it in any modern browser and it runs, no install needed. This is the source of truth — the APK is just a thin wrapper around this file.
 - **screenshots/** — what the app looks like. **SOUL.md**, **PHILOSOPHY-STORAGE.md** and **WHAT-WE-DIDNT-SELL.md** — why it's built this way.
 
@@ -36,6 +43,9 @@ WiseGuy and Reveries are free and stay free — no subscription, no account, no 
   keeps every conversation grounded without ballooning context
 - **History persists** on-device, per assistant
 - **Memory tab** — pin, star, and organize what matters; one-tap capture
+- **Sparks and thoughts** — one-line reactions and reflections pinned to
+  their turn; **Lucy's tape** keeps the story straight
+- **Hotline** — press the power button, speak, and he answers by voice
 - **Workbench** — honest engine stats: speed, tokens, context, run history
 - **News, Games** included; more tabs are plain HTML
 
