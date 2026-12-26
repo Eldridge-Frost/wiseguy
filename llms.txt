@@ -1,6 +1,6 @@
 # WiseGuy
 
-> A local-first AI friend and squire in a single file — he remembers from day one. Star it, pin it; sparks, thoughts, and Lucy's tape stay attached to the conversation.
+> WiseGuy the squire — sparks, thoughts, Lucy's tape, stars/pins and the Hotline voice, on a temporal bridge of plain-text memory. He remembers from day one; time to first memory is one tap.
 
 Base URL: https://github.com/Eldridge-Frost/wiseguy
 
