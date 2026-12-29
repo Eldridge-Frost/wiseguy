@@ -10,6 +10,8 @@ WiseGuy is the companion container to Reveries (https://github.com/Eldridge-Fros
 
 ## Start here
 
+- [llms-full.txt](https://github.com/Eldridge-Frost/wiseguy/blob/main/llms-full.txt): full agent-readable overview in one file
+
 - [README](https://github.com/Eldridge-Frost/wiseguy/blob/main/README.md): what WiseGuy is and how to run the single-file app
 - [agent-manifest.json](https://github.com/Eldridge-Frost/wiseguy/blob/main/agent-manifest.json): machine-readable name, licence, artifacts, capabilities
 - [AGENT_TASK.md](https://github.com/Eldridge-Frost/wiseguy/blob/main/AGENT_TASK.md): the pattern-inspection task, with its limits stated plainly
