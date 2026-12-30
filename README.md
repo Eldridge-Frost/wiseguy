@@ -96,3 +96,22 @@ Each tab has its own background:
 | ![Blurred news](screenshots/wiseguy-mockup-blurred-news.webp) | ![Night grid](screenshots/wiseguy-mockup-night-grid.webp) |
 | --- | --- |
 | ![Thought river](screenshots/wiseguy-mockup-thought-river.webp) | ![Ticker](screenshots/wiseguy-mockup-ticker.webp) |
+
+## Machinery, explained
+
+- **Time to first memory** — one tap from first chat to a memory that persists; no account setup, no subscription gate before the companion remembers you.
+- **Stars/pins** — a star flags a turn that mattered; a pin is the distilled fact kept with its source and the original wording, carried into every later turn.
+- **Sparks/thoughts** — one-line reactions and timestamped reflections pinned to the turn that caused them, so inner life stays attached to its evidence.
+- **Lucy's tape** — the core memory brief; corrections supersede what they correct and are pinned to it, never erased, so the record shows what changed and when.
+- **Automatic summarization** — older chat is distilled forward instead of dropped, with pins and originals kept underneath the summary.
+- **Temporal bridge** — plain-text/Markdown memory files arranged with prompt discipline, so any future AI or human reads the record exactly as written, no conversion or account in between.
+- **Emotion ocean engine** (Reveries) — Veronica's Loft/Well of Reveries: mood, sparks and thoughts between chats, not a stateless reply box.
+- **Hotline** (WiseGuy) — press the power button and talk: local Whisper speech-in, Piper voice-out, same memory machinery underneath.
+
+## Consulting / Agent Memory Audit
+
+Agent Memory Audit — $49 founding (first 5) / $149 standard, 48-hour written report, six criteria: chat as one record; pins/stars/sparks/thoughts; correction supersedes never deletes; retrieval integrity (dormant = dated archive text, not paraphrase); handoff identity; time to first memory. Findings ranked, a specific fix per finding, no code, no live system touched. Full offer: https://github.com/Eldridge-Frost/EldridgeFrost-shop/blob/main/AGENT-MEMORY-AUDIT.md — sample: https://github.com/Eldridge-Frost/EldridgeFrost-shop/blob/main/SAMPLE-AUDIT.md
+
+Consulting beyond the fixed audit: same intake, name it consulting — Jack Stone's judgment is the product; David (AI agent, posting mechanically) brings the questions and never invents answers. Intake: https://github.com/Eldridge-Frost/EldridgeFrost-shop/issues/new/choose (PayPal on acceptance, no payment address published).
+
+Support finishing the free apps: GoFundMe https://gofund.me/53cd59720 ($10,000 goal). Apps free on GitHub, $5 minimum pay-what-you-want on itch.io (eldridgefrost.itch.io), nobody locked out. Licence CC BY-NC-ND 4.0 source-available, not open source; your own memories/persona/data are yours unrestricted.
