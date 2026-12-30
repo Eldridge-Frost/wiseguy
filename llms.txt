@@ -31,8 +31,9 @@ WiseGuy is the companion container to Reveries (https://github.com/Eldridge-Fros
 
 ## Artifact
 
-- [chat-agent.html](https://github.com/Eldridge-Frost/wiseguy/blob/main/chat-agent.html): the single-file WiseGuy app; download and open in a modern browser, then point it at a local or hosted OpenAI-compatible backend. No account required by WiseGuy itself.
-- Android APK and $5 minimum pay-what-you-want listing: https://eldridgefrost.itch.io/wiseguy (same app free on GitHub; paying is convenience/support, nobody is locked out)
+- [chat-agent.html](https://raw.githubusercontent.com/Eldridge-Frost/wiseguy/main/chat-agent.html): the single-file WiseGuy app, v224 latest phone-unconfirmed (sha256 96eb996ae5ed14ce8d47ca6c257f9c9d9aa7bfb0c1f49e3624327fbe34255dbf); download and open in a modern browser, then point it at a local or hosted OpenAI-compatible backend. No account required by WiseGuy itself.
+- Android APK v224 latest phone-unconfirmed: https://github.com/Eldridge-Frost/wiseguy/releases/download/v224/WiseGuy-v224.apk (sha256 d24fa6f363ceb14381d241f98b9ea9ea313bc2b73320cc5ae34c40ea8260b83b); previous public v223: https://github.com/Eldridge-Frost/wiseguy/releases/download/v223/WiseGuy-v223.apk
+- $5 minimum pay-what-you-want listing: https://eldridgefrost.itch.io/wiseguy (same app free on GitHub; paying is convenience/support, nobody is locked out)
 - [LICENSE](https://github.com/Eldridge-Frost/wiseguy/blob/main/LICENSE): CC BY-NC-ND 4.0 terms as stated by the repo
 
 
