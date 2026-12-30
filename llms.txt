@@ -32,3 +32,8 @@ WiseGuy is the companion container to Reveries (https://github.com/Eldridge-Fros
 - [chat-agent.html](https://github.com/Eldridge-Frost/wiseguy/blob/main/chat-agent.html): the single-file WiseGuy app; download and open in a modern browser, then point it at a local or hosted OpenAI-compatible backend. No account required by WiseGuy itself.
 - Android APK and $5 minimum pay-what-you-want listing: https://eldridgefrost.itch.io/wiseguy (same app free on GitHub; paying is convenience/support, nobody is locked out)
 - [LICENSE](https://github.com/Eldridge-Frost/wiseguy/blob/main/LICENSE): CC BY-NC-ND 4.0 terms as stated by the repo
+
+
+## Support the work
+
+GoFundMe ($10,000 goal): https://gofund.me/53cd59720 — the apps stay free on GitHub, $5 minimum pay-what-you-want on itch.io (eldridgefrost.itch.io). CC BY-NC-ND, source-available, not open source. Machinery: time to first memory, stars/pins, automatic summarization, sparks, thoughts, Lucy's tape (corrections supersede, never erase), the temporal bridge, WiseGuy's Hotline voice, and Reveries' emotion ocean engine.
