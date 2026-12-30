@@ -1,5 +1,7 @@
 # WiseGuy
 
+Support: GoFundMe https://gofund.me/53cd59720 ($10,000 goal) — apps free on GitHub, $5 minimum pay-what-you-want on itch.io (eldridgefrost.itch.io), CC BY-NC-ND source-available, not open source.
+
 > WiseGuy the squire — sparks, thoughts, Lucy's tape, stars/pins and the Hotline voice, on a temporal bridge of plain-text memory. He remembers from day one; time to first memory is one tap.
 
 Base URL: https://github.com/Eldridge-Frost/wiseguy
