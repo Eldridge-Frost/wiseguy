@@ -1844,6 +1844,48 @@ setTimeout(hideSplash,1100); /* hard ceiling: fade-out starts 1.1s after load (0
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* SURROGATE FIX (2026-12-17, next-build line — delete-button port + Deep Dive
+   rename are still owed separately on this line, NOT done here).
+   Jack kept getting "surrogates not allowed" from the backend. Cause: lone
+   UTF-16 surrogates — half of an emoji/special char left behind when a string
+   is cut with .slice() at a fixed length (tape 6000, chat 4000, trimTok,
+   thoughts 400, Tavily 380, ...), or already-poisoned stored text. JSON.stringify
+   happily emits "\ud83d" escapes; Python backends (KoboldCpp/LM Studio) parse
+   them back into lone surrogates and then die encoding UTF-8:
+   "surrogates not allowed". One poisoned memory/tape entry then breaks EVERY
+   later call, because it rides along in every briefing.
+   Fix: strip lone surrogates (and NUL/other C0 controls except tab/newline/CR)
+   at every outbound API boundary and storage write, clean model replies on
+   the way in, and make the main truncations code-point-safe. Valid emoji
+   pairs are kept intact — they encode fine and stay in displayed chat. */
+function wgCleanText(v){
+  const s=String(v==null?"":v); let out="";
+  for(let i=0;i<s.length;i++){
+    const c=s.charCodeAt(i);
+    if(c>=0xD800&&c<=0xDBFF){ /* high surrogate: keep only with its pair */
+      const n=(i+1<s.length)?s.charCodeAt(i+1):0;
+      if(n>=0xDC00&&n<=0xDFFF){ out+=s[i]+s[i+1]; i++; }
+      continue; /* lone high surrogate: drop */
+    }
+    if(c>=0xDC00&&c<=0xDFFF) continue; /* lone low surrogate: drop */
+    if((c<0x20&&c!==0x09&&c!==0x0A&&c!==0x0D)||c===0x7F) continue;
+    out+=s[i];
+  }
+  return out;
+}
+/* Code-point-safe slice: never leaves half an emoji at either cut edge. */
+function wgSafeSlice(v,start,end){
+  const s=String(v==null?"":v);
+  let a=(start==null?0:start), b=(end==null?s.length:end);
+  if(a<0) a=Math.max(0,s.length+a);
+  if(b<0) b=Math.max(0,s.length+b);
+  if(a>0&&a<s.length){ const c=s.charCodeAt(a); if(c>=0xDC00&&c<=0xDFFF) a++; }
+  if(b>0&&b<=s.length){ const c=s.charCodeAt(b-1); if(c>=0xD800&&c<=0xDBFF) b--; }
+  return wgCleanText(s.slice(a,b));
+}
+/* JSON for anything leaving the app or hitting storage: every string value
+   cleaned, so a poisoned memory can never break the backend again. */
+function wgSafeJSON(v){ return JSON.stringify(v,(k,val)=>typeof val==="string"?wgCleanText(val):val); }
 // Safe wiring: no-op if element doesn't exist (prevents one deleted button from killing the whole app)
 function wire(sel, event, fn){ const el=$(sel); if(el) el.addEventListener(event, fn); }
 function wireClick(sel, fn){ wire(sel, "click", fn); }
@@ -1915,7 +1957,7 @@ function capSentence(t){
   let s=String(t||"").trim().replace(/^["'\u201c\u201d]+|["'\u201d]+$/g,"").trim();
   if(!s) return "";
   if(s.length<=150) return isCompleteThought(s)?s:"";
-  const head=s.slice(0,150);
+  const head=wgSafeSlice(s,0,150);
   const b=Math.max(head.lastIndexOf("."),head.lastIndexOf("!"),head.lastIndexOf("?"));
   if(b>40){ const cut=head.slice(0,b+1).trim(); return isCompleteThought(cut)?cut:""; }
   return "";
@@ -2064,10 +2106,10 @@ async function tavilySearch(q, keyOverride){
   const _ti=$("#tavilyKeyInput");
   const tk=keyOverride||tavilyKey||(_ti?cleanFieldText(_ti.value):"");
   if(tk&&tk!==tavilyKey) tavilyKey=tk;
-  const qq=String(q||"").slice(0,380);
+  const qq=wgSafeSlice(String(q||""),0,380);
   const r=await fetch("https://api.tavily.com/search",{method:"POST",
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+tk},
-    body:JSON.stringify({query:qq,search_depth:"basic",max_results:5,include_answer:true})});
+    body:wgSafeJSON({query:qq,search_depth:"basic",max_results:5,include_answer:true})});
   if(!r.ok){ let detail=""; try{ const t=await r.text(); try{ const j=JSON.parse(t); detail=(j&&j.detail&&j.detail.error)||j.error||j.message||t; }catch(_){ detail=t; } }catch(_){} throw new Error("Tavily "+r.status+(detail?": "+String(detail).slice(0,200):"")); }
   const j=await r.json();
   const lines=(j.results||[]).slice(0,5).map(x=>"• "+(x.title||"")+" — "+(x.content||"").slice(0,220));
@@ -2075,7 +2117,7 @@ async function tavilySearch(q, keyOverride){
   return {lines, via:"Tavily"};
 }
 async function freeWebSearch(q){
-  const r=await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(q)+"&format=json&origin=*&srlimit=5");
+  const r=await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch="+encodeURIComponent(wgCleanText(q))+"&format=json&origin=*&srlimit=5");
   if(!r.ok) throw new Error("Wiki "+r.status);
   const j=await r.json();
   const res=((j&&j.query&&j.query.search)||[]);
@@ -2106,7 +2148,7 @@ function needsWeb(q){ return /(news|headline|latest|current|today|this week|happ
    localStorage on this device only. Restored on launch so the app opens ready:
    key in place, memories intact, toggles as you left them. */
 const WG_STORE="wg.state.v1";
-window.WG_BUILD="223"; window._bootMark="script-start";
+window.WG_BUILD="224"; window._bootMark="script-start";
 let thoughts=[], topics=[], benchNotes={}; /* early: boot IIFE restores into these */
 let wgReady=false; /* no saves until the initial restore has run — never wipe storage with defaults */
 let thoughtOn=true, thoughtTimers=[];
@@ -2126,7 +2168,7 @@ function wgSave(){
       }
     }catch(e){ console.error('WiseGuy save failed', e); }
     /* per-assistant silo */
-    localStorage.setItem(asstStoreKey(), JSON.stringify({
+    localStorage.setItem(asstStoreKey(), wgSafeJSON({
       settings:Object.assign({}, S),
       memories:memories.filter(m=>!(m.meta||"").includes("Demo example")),
       books:books,
@@ -2137,7 +2179,7 @@ function wgSave(){
       thoughts:thoughts.slice(0,30), topics:topics
     }));
     /* master: assistant list + shared device-level BYOK */
-    localStorage.setItem(WG_MASTER, JSON.stringify({
+    localStorage.setItem(WG_MASTER, wgSafeJSON({
       assistants:assistants,
       activeId:activeAssistantId,
       about:{ name:(($("#aboutName")||{}).value||"").trim(), role:(($("#aboutRole")||{}).value||"").trim(), interests:(($("#aboutInterests")||{}).value||"").trim() },
@@ -2353,9 +2395,9 @@ function loadDevPrompts(){ try{
 }catch(_){} }
 try{
   const ds=$("#devTapeSave"); if(ds) ds.onclick=()=>{ try{
-    localStorage.setItem("wg.tapeSys", $("#devTapeSys").value);
-    localStorage.setItem("wg.tapePrompt", $("#devTapePrompt").value);
-    localStorage.setItem("wg.tapeAppend", $("#devTapeAppend").value);
+    localStorage.setItem("wg.tapeSys", wgCleanText($("#devTapeSys").value));
+    localStorage.setItem("wg.tapePrompt", wgCleanText($("#devTapePrompt").value));
+    localStorage.setItem("wg.tapeAppend", wgCleanText($("#devTapeAppend").value));
     toast("Prompts saved — the next brief refresh uses them");
   }catch(_){ toast("Save failed"); } };
   const dr=$("#devTapeReset"); if(dr) dr.onclick=()=>{ try{
@@ -2410,12 +2452,12 @@ const _plus=$("#toolsPlusBtn"), _sheet=$("#toolsSheet");
 if(_plus && _sheet){ _plus.onclick=()=>{ const open=_sheet.classList.toggle("open"); _plus.classList.toggle("open",open); _plus.setAttribute("aria-expanded",open?"true":"false"); _sheet.setAttribute("aria-hidden",open?"false":"true"); }; _sheet.addEventListener("click",e=>{ if(e.target.closest("button")){ _sheet.classList.remove("open"); _plus.classList.remove("open"); _plus.setAttribute("aria-expanded","false"); _sheet.setAttribute("aria-hidden","true"); } }); }
 document.addEventListener("click",e=>{ const s=e.target.closest(".topic .st"); if(s){ const i=parseInt(s.dataset.ti,10); const t=topics[i]; if(t){ t.status=t.status==="open"?"closed":t.status==="closed"?"unknown":"open"; t.updated=Date.now(); renderThoughtList(); try{wgSave();}catch(_){} } } });
 const _tab=$("#topicAddBtn");
-if(_tab) _tab.onclick=()=>{ const inp=$("#topicInput"); const v=(inp.value||"").trim(); if(!v) return; topics.unshift({name:v.slice(0,80),status:"open",updated:Date.now()}); inp.value=""; renderThoughtList(); try{wgSave();}catch(_){} };
+if(_tab) _tab.onclick=()=>{ const inp=$("#topicInput"); const v=(inp.value||"").trim(); if(!v) return; topics.unshift({name:wgSafeSlice(v,0,80),status:"open",updated:Date.now()}); inp.value=""; renderThoughtList(); try{wgSave();}catch(_){} };
 $("#newChatBtn").onclick=()=>{
   // Backup current chat before clearing — recall button can restore it
   try{
     const html=$("#messages").innerHTML;
-    if(html && html.trim()) localStorage.setItem("wg.lastChatBackup", html);
+    if(html && html.trim()) localStorage.setItem("wg.lastChatBackup", wgCleanText(html));
   }catch(_){}
   $("#messages").innerHTML=""; $("#hero").style.display="block"; chatTitled=false; $("#input").focus(); try{ wgSave(); }catch(_){} toast("New chat started"); closeAll();
 };
@@ -2780,7 +2822,7 @@ $("#tokRange").oninput=e=>{$("#tokVal").textContent=e.target.value; S.maxTokens=
 function transcript(){ return [...$$("#messages .msg")].map(m=>{ const parts=[...m.querySelectorAll(".bubble p, .bubble li")]; const content=parts.map(p=>p.innerText.trim()).filter(Boolean).join("\n"); return (m.classList.contains("user")?"You: ":(assistantName()+": "))+content; }).join("\n\n"); }
 window.exportChat=()=>{ const blob=new Blob(["# "+assistantName()+" chat\n\n"+transcript()],{type:"text/markdown"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=assistantName().toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-chat.md"; a.click(); toast("Chat exported as Markdown") };
 const clearHistBtn=$("#clearHistoryBtn");
-if(clearHistBtn) clearHistBtn.onclick=()=>{ try{ const html=$("#messages").innerHTML; if(html && html.trim()) localStorage.setItem("wg.lastChatBackup", html); }catch(_){} $("#messages").innerHTML=""; const h=$("#hero"); if(h) h.style.display="block"; chatTitled=false; closeAll(); showTab("chat"); toast("Chat history cleared — use 💬 Recall to bring it back"); };
+if(clearHistBtn) clearHistBtn.onclick=()=>{ try{ const html=$("#messages").innerHTML; if(html && html.trim()) localStorage.setItem("wg.lastChatBackup", wgCleanText(html)); }catch(_){} $("#messages").innerHTML=""; const h=$("#hero"); if(h) h.style.display="block"; chatTitled=false; closeAll(); showTab("chat"); toast("Chat history cleared — use 💬 Recall to bring it back"); };
 window.copyChat=async()=>{ try{await navigator.clipboard.writeText(transcript()); toast("Conversation copied — paste it anywhere to share")}catch{toast("Copy not available in this browser")} };
 
 /* v194 -- speak with the SYSTEM TTS voice. The speaker button used
@@ -2792,7 +2834,7 @@ window.copyChat=async()=>{ try{await navigator.clipboard.writeText(transcript())
 function speakSystem(text){
   if(!("speechSynthesis" in window)){ toast("Read-aloud not supported here"); return; }
   speechSynthesis.cancel();
-  const clean=text.replace(/\s+/g," ").slice(0,400);
+  const clean=wgSafeSlice(text.replace(/\s+/g," "),0,400);
   let done=false;
   const say=()=>{
     if(done) return; done=true;
@@ -2906,7 +2948,7 @@ async function callLive(prompt, brief, onChunk, opts){
   if(opts&&opts.main) currentAbortController=ctrl;
   let r;
   try{
-    r=await fetch(res.chatUrl,{method:"POST",headers:authHeaders(),body:JSON.stringify(body),signal:ctrl.signal});
+    r=await fetch(res.chatUrl,{method:"POST",headers:authHeaders(),body:wgSafeJSON(body),signal:ctrl.signal});
   }finally{
     if(currentAbortController===ctrl) currentAbortController=null;
   }
@@ -2932,7 +2974,7 @@ async function callLive(prompt, brief, onChunk, opts){
       if(!isGenerating){ try{ await reader.cancel(); }catch(_){} break; }
     }
     const totalMs=performance.now()-t0;
-    return {text:splitThink(full).content, usage, ttftMs, genMs:(ttftMs!==null? totalMs-ttftMs : null), totalMs};
+    return {text:wgCleanText(splitThink(full).content), usage, ttftMs, genMs:(ttftMs!==null? totalMs-ttftMs : null), totalMs};
   }
   const j=await r.json();
   return {text:cleanReplyText(j), usage:j.usage||null, ttftMs:null, genMs:null, totalMs:performance.now()-t0};
@@ -2960,7 +3002,7 @@ function cleanReplyText(j){
   const msg=(j.choices&&j.choices[0]&&j.choices[0].message)||{};
   const rc=(msg.reasoning_content||msg.reasoning||'').trim();
   const sp=splitThink(msg.content||'');
-  return sp.content;
+  return wgCleanText(sp.content);
 }
 function formatReply(text){
   return text.split("\n").map(line=>{ const e=line.replace(/&/g,"&amp;").replace(/</g,"&lt;"); if(e.startsWith("• ")) return `<p style="margin-left:14px">• ${e.slice(2)}</p>`; if(!e.trim()) return ""; return `<p>${e}</p>`}).join("");
@@ -3051,7 +3093,7 @@ async function streamReply(prompt){
     if(S.hotlineTts!==false){
       try{
         if(window.HotlineNative && window.HotlineNative.speakReply){
-          window.HotlineNative.speakReply(full);
+          window.HotlineNative.speakReply(wgCleanText(full));
         }
       }catch(_){}
     }
@@ -3235,11 +3277,11 @@ function deleteFeed(url){
   try{
     const deleted=JSON.parse(localStorage.getItem("wg_deleted_feeds")||"[]");
     if(!deleted.includes(url)) deleted.push(url);
-    localStorage.setItem("wg_deleted_feeds", JSON.stringify(deleted));
+    localStorage.setItem("wg_deleted_feeds", wgSafeJSON(deleted));
     // Also remove from custom if it's there
     const custom=JSON.parse(localStorage.getItem("wg_custom_feeds")||"[]");
     const filtered=custom.filter(c=>c.url!==url);
-    localStorage.setItem("wg_custom_feeds", JSON.stringify(filtered));
+    localStorage.setItem("wg_custom_feeds", wgSafeJSON(filtered));
     renderFeedList();
     toast("Feed removed");
   }catch(_){}
@@ -3263,8 +3305,8 @@ let failedFeedUrls=[]; /* v192 — feeds that failed the last check, shown in th
 async function fetchFeedText(url){
   const tries=[
     "https://proxy.cors.dev/"+url,
-    "https://api.allorigins.win/raw?url="+encodeURIComponent(url),
-    "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(url),
+    "https://api.allorigins.win/raw?url="+encodeURIComponent(wgCleanText(url)),
+    "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(wgCleanText(url)),
     url
   ];
   let lastErr=null;
@@ -3336,7 +3378,7 @@ if(addBtn) addBtn.onclick=()=>{
     const custom=JSON.parse(localStorage.getItem("wg_custom_feeds")||"[]");
     const name=url.split("/")[2]||"Custom feed";
     custom.push({name:name, url:url});
-    localStorage.setItem("wg_custom_feeds", JSON.stringify(custom));
+    localStorage.setItem("wg_custom_feeds", wgSafeJSON(custom));
     inp.value="";
     renderFeedList();
     toast("Feed added");
@@ -4488,13 +4530,13 @@ async function refreshMixtape(quiet){
       maxTok=1500;
     }
     const body={model:effectiveModelId(), messages:[{role:"system",content:sys},{role:"user",content:prompt}], temperature:0.7, max_tokens:maxTok, stream:false};
-    const r=await fetch(res.chatUrl,{method:"POST",headers:authHeaders(),body:JSON.stringify(body)});
+    const r=await fetch(res.chatUrl,{method:"POST",headers:authHeaders(),body:wgSafeJSON(body)});
     if(!r.ok) throw new Error("API "+r.status);
     const j=await r.json();
-    const txt=cleanReplyText(j).slice(0,6000);
+    const txt=wgSafeSlice(cleanReplyText(j),0,6000);
     if(!txt || txt.length<20) throw new Error("empty reply");
     if(useAppend){
-      mixtape=Object.assign({}, mixtape, {sinceEdit:((mixtape.sinceEdit?mixtape.sinceEdit+"\n":"")+txt).slice(0,2000), ts:Date.now()});
+      mixtape=Object.assign({}, mixtape, {sinceEdit:wgSafeSlice(((mixtape.sinceEdit?mixtape.sinceEdit+"\n":"")+txt),0,2000), ts:Date.now()});
       if(!quiet) toast("📼 Core brief updated — your edits kept, new changes appended");
     }else{
       mixtape={text:txt, ts:Date.now(), edited:false, sinceEdit:""};
@@ -4528,7 +4570,7 @@ function scheduleTapeRefresh(){
 $("#tapeRefreshBtn").onclick=refreshMixtape;
 $("#tapeEditBtn").onclick=()=>{ const w=$("#tapeEditWrap"); const te=$("#tapeEdit"); if(!w) return; const open=w.style.display!=="none"; w.style.display=open?"none":""; if(!open&&te) te.value=mixtape.text||""; };
 $("#tapeCancelBtn").onclick=()=>{ $("#tapeEditWrap").style.display="none"; };
-$("#tapeSaveBtn").onclick=()=>{ const ta=$("#tapeEdit"); if(!ta) return; const v=ta.value.trim(); if(!v){ toast("Brief is empty — nothing saved"); return; } mixtape={text:v.slice(0,6000), ts:Date.now(), edited:true, sinceEdit:mixtape.sinceEdit||""}; $("#tapeEditWrap").style.display="none"; renderTape(); wgSave(); toast("📼 Core brief saved — your edit stands; refreshes will append, never overwrite"); };
+$("#tapeSaveBtn").onclick=()=>{ const ta=$("#tapeEdit"); if(!ta) return; const v=ta.value.trim(); if(!v){ toast("Brief is empty — nothing saved"); return; } mixtape={text:wgSafeSlice(v,0,6000), ts:Date.now(), edited:true, sinceEdit:mixtape.sinceEdit||""}; $("#tapeEditWrap").style.display="none"; renderTape(); wgSave(); toast("📼 Core brief saved — your edit stands; refreshes will append, never overwrite"); };
 try{ renderTape(); }catch(_){}
 
 /* ===== Inline chat actions — header buttons + composer toolbar, no sheet ===== */
@@ -4930,7 +4972,7 @@ const realToday={"all":0,"Chat":0,"Thought/Well":0,"Bench":0,"Other":0};
 try{ const _d0=new Date(); _d0.setHours(0,0,0,0); const _t0=_d0.getTime(); RUNS.forEach(function(r){ if(r.ts>=_t0){ realToday.all+=r.totalTok; if(realToday[r.kind]!=null) realToday[r.kind]+=r.totalTok; } }); }catch(_){}
 
 function estTok(s){ return Math.max(0, Math.round(String(s||"").length/4)); }
-function trimTok(text,budget){ if(!text) return ""; const max=budget*4; return text.length<=max ? text : text.slice(0,Math.max(0,max-1)).trimEnd()+"…"; }
+function trimTok(text,budget){ if(!text) return ""; const max=budget*4; return text.length<=max ? wgCleanText(text) : wgSafeSlice(text,0,Math.max(0,max-1)).trimEnd()+"…"; }
 function userName(){ const v=($("#aboutName")&&$("#aboutName").value||"").trim(); return v||"User"; }
 function effectiveMemory(){ return S.memoryMaster && S.sheetMemory; }
 function saveGate(){
@@ -4995,7 +5037,7 @@ function serializeChat(){
     return [...$$("#messages .msg")].map(el=>{
       const t=el.querySelector(".bubblehead time");
       const parts=[...el.querySelectorAll(".bubble p, .bubble li")].map(x=>x.innerText.replace(/\s+/g," ").trim()).filter(Boolean);
-      return { role: el.classList.contains("user")?"user":"assistant", text: parts.join("\n").slice(0,4000), time: t?t.textContent:"" };
+      return { role: el.classList.contains("user")?"user":"assistant", text: wgSafeSlice(parts.join("\n"),0,4000), time: t?t.textContent:"" };
     }).filter(m=>m.text).slice(-100); /* last 100 — plenty, and storage stays light */
   }catch(_){ return []; }
 }
@@ -5119,7 +5161,7 @@ function recordRun(r){
     secs:totalSecs.toFixed(1), ttft:r.ttftMs!=null? (r.ttftMs/1000).toFixed(1) : null,
     when: now.toLocaleDateString([], {month:"short", day:"numeric"})+", "+now.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) });
   if(RUNS.length>50) RUNS.length=50;
-  try{ localStorage.setItem("wg.runs.v1", JSON.stringify(RUNS)); }catch(_){} /* v181 — persist so the ticker survives restarts and updates */
+  try{ localStorage.setItem("wg.runs.v1", wgSafeJSON(RUNS)); }catch(_){} /* v181 — persist so the ticker survives restarts and updates */
   realToday.all+=prompt+r.output; if(realToday[r.kind]!=null) realToday[r.kind]+=prompt+r.output;
   const tb=$("#tokenBtnSpeed"); if(tb) tb.textContent=peak.toFixed(1);
 }
@@ -5136,10 +5178,10 @@ let setupProv="OpenAI"; let setupUrls={};
     try{
       const legacy=localStorage.getItem(WG_STORE);
       if(legacy){
-        localStorage.setItem(asstStoreKey("asst-david"), legacy);
+        localStorage.setItem(asstStoreKey("asst-david"), wgCleanText(legacy));
         const ld=JSON.parse(legacy);
         m={assistants:[{id:"asst-david",name:"David",color:"#E6C27A"}],activeId:"asst-david",byok:ld.byok||null};
-        localStorage.setItem(WG_MASTER, JSON.stringify(m));
+        localStorage.setItem(WG_MASTER, wgSafeJSON(m));
       }
     }catch(_){}
   }
@@ -5199,7 +5241,7 @@ let setupProv="OpenAI"; let setupUrls={};
     const cs=$("#connStatus"); if(cs) cs.textContent="✓ Key restored from this device — ready to chat";
     const ul=$("#userConnLabel"); if(ul) ul.textContent=provider+" · BYOK key saved";
   }
-  if(d.tape && d.tape.text){ mixtape={text:String(d.tape.text).slice(0,6000), ts:d.tape.ts||Date.now(), edited:!!d.tape.edited, sinceEdit:String(d.tape.sinceEdit||"").slice(0,2000)}; }
+  if(d.tape && d.tape.text){ mixtape={text:wgSafeSlice(String(d.tape.text),0,6000), ts:d.tape.ts||Date.now(), edited:!!d.tape.edited, sinceEdit:wgSafeSlice(String(d.tape.sinceEdit||""),0,2000)}; }
   if(typeof d.pad==="string" && d.pad){ try{ pad.value=d.pad; padCount(); }catch(_){} }
   if(d.benchNotes && typeof d.benchNotes==="object"){ benchNotes=d.benchNotes; }
   try{ const _m=wgLoadMaster(); const tk=((_m&&_m.byok||{}).tavilyKey)||""; if(tk){ tavilyKey=tk; const ti=$("#tavilyKeyInput"); if(ti) ti.value=tk; const tm=$("#tavilyKeyMeta"); if(tm) tm.textContent="Tavily key saved — web search uses Tavily."; } }catch(_){}
@@ -5398,7 +5440,7 @@ function switchAssistant(id){
   if(S.deepIntervalSec!=null) deepIntervalSec=Math.max(1,Math.min(300,S.deepIntervalSec));
     memories.length=0; if(Array.isArray(d.memories)) d.memories.forEach(m=>memories.push(m)); migrateBooks();
     books.length=0; if(Array.isArray(d.books)&&d.books.length&&d.books.some(b=>b.id==="him")) d.books.forEach(b=>books.push(b)); else resetDefaultBooks();
-    if(d.tape&&d.tape.text) mixtape={text:String(d.tape.text).slice(0,6000),ts:d.tape.ts||Date.now(),edited:!!d.tape.edited,sinceEdit:String(d.tape.sinceEdit||"").slice(0,2000)};
+    if(d.tape&&d.tape.text) mixtape={text:wgSafeSlice(String(d.tape.text),0,6000),ts:d.tape.ts||Date.now(),edited:!!d.tape.edited,sinceEdit:wgSafeSlice(String(d.tape.sinceEdit||""),0,2000)};
     else mixtape={text:"",ts:0,edited:false,sinceEdit:""};
     if(typeof d.pad==="string"){ try{ pad.value=d.pad; padCount(); }catch(_){} } else { try{ pad.value=""; padCount(); }catch(_){} }
     benchNotes=(d.benchNotes&&typeof d.benchNotes==="object")?d.benchNotes:{};
@@ -5729,7 +5771,7 @@ async function callBench(prompt, cap){
   const body={model:effectiveModelId(), messages:[{role:"system",content:BENCH_SYS},{role:"user",content:prompt}], temperature:0.7, max_tokens:cap, stream:!!S.streaming};
   if(S.streaming) body.stream_options={include_usage:true};
   const t0=performance.now();
-  const r=await fetch(res.chatUrl,{method:"POST",headers:authHeaders(),body:JSON.stringify(body)});
+  const r=await fetch(res.chatUrl,{method:"POST",headers:authHeaders(),body:wgSafeJSON(body)});
   if(!r.ok) throw new Error("API "+r.status);
   const ctype=r.headers.get("content-type")||"";
   if(S.streaming && ctype.includes("text/event-stream") && r.body && r.body.getReader){
@@ -5750,7 +5792,7 @@ async function callBench(prompt, cap){
       }
     }
     const totalMs=performance.now()-t0;
-    return {text:splitThink(full).content, usage, ttftMs, genMs:(ttftMs!==null? totalMs-ttftMs : null), totalMs};
+    return {text:wgCleanText(splitThink(full).content), usage, ttftMs, genMs:(ttftMs!==null? totalMs-ttftMs : null), totalMs};
   }
   const j=await r.json();
   return {text:cleanReplyText(j), usage:j.usage||null, ttftMs:null, genMs:null, totalMs:performance.now()-t0};
@@ -6153,7 +6195,7 @@ async function runThought(kind){
     if(liveReady){
       const res=resolveEndpoint($("#baseUrlInput").value, provider);
       const r=await fetch(res.chatUrl,{method:"POST",headers:authHeaders(),
-        body:JSON.stringify({model:effectiveModelId(),messages:[{role:"system",content:sys},{role:"user",content:p}],temperature:0.9,repetition_penalty:1.15,max_tokens:max,stream:false})});
+        body:wgSafeJSON({model:effectiveModelId(),messages:[{role:"system",content:sys},{role:"user",content:p}],temperature:0.9,repetition_penalty:1.15,max_tokens:max,stream:false})});
       if(!r.ok) throw new Error("API "+r.status);
       const j=await r.json();
       text=cleanReplyText(j);
@@ -6163,7 +6205,7 @@ async function runThought(kind){
       text=demo[Math.floor(Math.random()*demo.length)];
     }
     if(!text) return;
-    text=text.replace(/^["']|["']$/g,"").slice(0,400);
+    text=wgSafeSlice(text.replace(/^["']|["']$/g,""),0,400);
     thoughts.unshift({text, ts:Date.now(), kind});
     if(thoughts.length>30) thoughts.length=30;
     renderThoughtStrip(); renderThoughtList();
@@ -6417,7 +6459,7 @@ function saveBgSettings(){
       pause:$("#bgPauseToggle")?$("#bgPauseToggle").checked:true,
       battery:$("#bgBatteryToggle")?$("#bgBatteryToggle").checked:false
     };
-    localStorage.setItem("wg.bgSettings", JSON.stringify(s));
+    localStorage.setItem("wg.bgSettings", wgSafeJSON(s));
     applyBgSettings();
   }catch(_){}
 }
@@ -6431,7 +6473,7 @@ document.querySelectorAll('input[name="bgGradient"]').forEach(r=>r.addEventListe
 document.querySelectorAll('#bgPresets [data-preset]').forEach(b=>b.addEventListener("click", ()=>{
   const p=BG_PRESETS[b.dataset.preset]; if(!p) return;
   const s=Object.assign(bgDefaults(), p);
-  try{ localStorage.setItem("wg.bgSettings", JSON.stringify(s)); }catch(_){}
+  try{ localStorage.setItem("wg.bgSettings", wgSafeJSON(s)); }catch(_){}
   applyBgSettings();
   toast("Preset applied: "+b.textContent.trim());
 }));
@@ -6616,11 +6658,11 @@ function seedTopics(){
     if (!b) return false;
     try {
       var book = readBookOfUs();
-      if (book) b.saveState("book-of-us", JSON.stringify(book));
-      b.saveState("scratchpad", JSON.stringify({
+      if (book) b.saveState("book-of-us", wgSafeJSON(book));
+      b.saveState("scratchpad", wgSafeJSON({
         text: readScratchPad(), updatedAt: Date.now()
       }));
-      b.saveState("thoughts", JSON.stringify({
+      b.saveState("thoughts", wgSafeJSON({
         rev: Date.now(), updatedAt: Date.now(), items: readThoughts()
       }));
       mirrorPending = false;
@@ -6871,7 +6913,7 @@ async function squirePass(){
       }catch(_){}
     });
     if(thoughtLine){
-      thoughtLine=thoughtLine.replace(/^["']|["']$/g,"").slice(0,400);
+      thoughtLine=wgSafeSlice(thoughtLine.replace(/^["']|["']$/g,""),0,400);
       thoughts.unshift({text:thoughtLine, ts:Date.now(), kind:"squire"});
       if(thoughts.length>30) thoughts.length=30;
       renderThoughtStrip(); renderThoughtList(); _squireAway.thoughts++;
@@ -7112,7 +7154,7 @@ function expandCacheSave(){
   try{
     const ks=Object.keys(expandCache).slice(-20); const o={};
     ks.forEach(k=>{ o[k]=expandCache[k]; }); expandCache=o;
-    localStorage.setItem("wg.expand.v1", JSON.stringify(o));
+    localStorage.setItem("wg.expand.v1", wgSafeJSON(o));
   }catch(_){}
 }
 function expandKey(q,r){
@@ -7510,7 +7552,7 @@ function wgRagChunkText(text, maxChars, overlap){
       if((cur ? cur + ' ' + s : s).length <= maxChars){ cur = cur ? cur + ' ' + s : s; continue; }
       if(cur) push();
       if(s.length <= maxChars){ cur = s; continue; }
-      for(let i = 0; i < s.length; i += maxChars - overlap) chunks.push(s.slice(i, i + maxChars));
+      for(let i = 0; i < s.length; i += maxChars - overlap) chunks.push(wgSafeSlice(s,i,i+maxChars));
       cur = '';
     }
   }
@@ -7576,7 +7618,7 @@ async function wgRagEmbed(texts){
 /* ---------- Indexing ---------- */
 async function wgRagIndexFile(name, text){
   text = String(text || '');
-  if(text.length > WG_RAG.maxFileChars) text = text.slice(0, WG_RAG.maxFileChars);
+  if(text.length > WG_RAG.maxFileChars) text = wgSafeSlice(text,0,WG_RAG.maxFileChars);
   await wgRagPutMany('files', [{name:name, text:text, ts:Date.now()}]);
   await wgRagDeleteChunksFor(name);
   const chunks = wgRagChunkText(text);
