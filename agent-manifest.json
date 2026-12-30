@@ -10,11 +10,23 @@
     {
       "file": "chat-agent.html",
       "kind": "single_file_app",
-      "url": "https://github.com/Eldridge-Frost/wiseguy/blob/main/chat-agent.html"
+      "note": "latest, phone-unconfirmed",
+      "sha256": "96eb996ae5ed14ce8d47ca6c257f9c9d9aa7bfb0c1f49e3624327fbe34255dbf",
+      "url": "https://raw.githubusercontent.com/Eldridge-Frost/wiseguy/main/chat-agent.html",
+      "version": "v224"
+    },
+    {
+      "file": "WiseGuy-v224.apk",
+      "kind": "android_apk",
+      "note": "latest, phone-unconfirmed prerelease",
+      "sha256": "d24fa6f363ceb14381d241f98b9ea9ea313bc2b73320cc5ae34c40ea8260b83b",
+      "url": "https://github.com/Eldridge-Frost/wiseguy/releases/download/v224/WiseGuy-v224.apk",
+      "version": "v224"
     },
     {
       "file": "WiseGuy-v223.apk",
       "kind": "android_apk",
+      "note": "previous public build",
       "sha256": "3e9221cdfa3ad97506056dc2dcebabf315a592f4816e9b9d462f50f5f8b46492",
       "url": "https://github.com/Eldridge-Frost/wiseguy/releases/download/v223/WiseGuy-v223.apk",
       "version": "v223"
@@ -49,19 +61,20 @@
     "spdx": "CC-BY-NC-ND-4.0",
     "url": "https://github.com/Eldridge-Frost/wiseguy/blob/main/LICENSE"
   },
+  "machinery_explained": {
+    "emotion_ocean_engine": "Reveries: Veronica's emotion state in the Loft, mood/sparks/thoughts between chats colouring speech, not a stateless reply box.",
+    "temporal_bridge": "Prompt discipline plus plain-text file arrangement; any future AI reads the record exactly, corrections supersede never erase.",
+    "time_to_first_memory": "One-tap star/pin from first chat; pin distils fact with source and original kept, in reach next chat, no account/subscription gate."
+  },
   "manifest_version": 1,
   "name": "WiseGuy",
   "sibling_project": {
     "name": "Reveries",
     "url": "https://github.com/Eldridge-Frost/reveries"
   },
+  "status": "latest build v224 phone-unconfirmed (host-verified prerelease); previous public v223",
+  "support": "Free on GitHub, $5 minimum pay-what-you-want on itch.io, CC BY-NC-ND source-available not open source. GoFundMe https://gofund.me/53cd59720",
   "tagline": "Your squire, not a chatbot \u2014 star it, pin it, he remembers from day one. Sparks, thoughts, Lucy's tape.",
-  "updated": "2026-12-24",
-  "version": "v223",
-  "machinery_explained": {
-    "time_to_first_memory": "One-tap star/pin from first chat; pin distils fact with source and original kept, in reach next chat, no account/subscription gate.",
-    "temporal_bridge": "Prompt discipline plus plain-text file arrangement; any future AI reads the record exactly, corrections supersede never erase.",
-    "emotion_ocean_engine": "Reveries: Veronica's emotion state in the Loft, mood/sparks/thoughts between chats colouring speech, not a stateless reply box."
-  },
-  "support": "Free on GitHub, $5 minimum pay-what-you-want on itch.io, CC BY-NC-ND source-available not open source. GoFundMe https://gofund.me/53cd59720"
+  "updated": "2026-12-30",
+  "version": "v224"
 }
